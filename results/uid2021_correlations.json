@@ -1,0 +1,186 @@
+{
+  "dataset": "UID2021",
+  "elapsed_seconds": 76.0993150000013,
+  "overall": {
+    "n": 960,
+    "mos_mean": 4.247416875,
+    "uiqm_mean": 2.576171723528576,
+    "uciqe_mean": 0.3201739294698415,
+    "uiqm_pearson_r": 0.4261743977139908,
+    "uiqm_pearson_p": 1.2128758766319737e-43,
+    "uiqm_spearman_rho": 0.4353802305305875,
+    "uiqm_spearman_p": 1.1186613580833667e-45,
+    "uciqe_pearson_r": 0.35677772845297684,
+    "uciqe_pearson_p": 3.406609663965149e-30,
+    "uciqe_spearman_rho": 0.36702596656840336,
+    "uciqe_spearman_p": 5.552666235173494e-32
+  },
+  "by_category": {
+    "B": {
+      "n": 160,
+      "mos_mean": 4.787940625,
+      "uiqm_mean": 2.5379626043999393,
+      "uciqe_mean": 0.3347687880512652,
+      "uiqm_pearson_r": 0.4148918295218985,
+      "uiqm_pearson_p": 4.904309520942483e-08,
+      "uiqm_spearman_rho": 0.43545353334114617,
+      "uiqm_spearman_p": 8.679204819503572e-09,
+      "uciqe_pearson_r": 0.3538973530620192,
+      "uciqe_pearson_p": 4.414561860842033e-06,
+      "uciqe_spearman_rho": 0.37730282432907536,
+      "uciqe_spearman_p": 8.737322393753192e-07
+    },
+    "BG": {
+      "n": 160,
+      "mos_mean": 4.57931125,
+      "uiqm_mean": 2.6362307061107577,
+      "uciqe_mean": 0.31091313745965293,
+      "uiqm_pearson_r": 0.3722293127263637,
+      "uiqm_pearson_p": 1.2548814671896387e-06,
+      "uiqm_spearman_rho": 0.3736276614524481,
+      "uiqm_spearman_p": 1.1364085516408031e-06,
+      "uciqe_pearson_r": 0.32288762245347086,
+      "uciqe_pearson_p": 3.122896944013978e-05,
+      "uciqe_spearman_rho": 0.3188549739651139,
+      "uciqe_spearman_p": 3.9670216491640605e-05
+    },
+    "G": {
+      "n": 160,
+      "mos_mean": 3.9020475000000006,
+      "uiqm_mean": 2.6423581755139445,
+      "uciqe_mean": 0.32973281148097877,
+      "uiqm_pearson_r": 0.5398231036316754,
+      "uiqm_pearson_p": 1.756139907503395e-13,
+      "uiqm_spearman_rho": 0.5402466893238018,
+      "uiqm_spearman_p": 1.6675279940514256e-13,
+      "uciqe_pearson_r": 0.24735920893498153,
+      "uciqe_pearson_p": 0.001613278052956872,
+      "uciqe_spearman_rho": 0.28400621118012426,
+      "uciqe_spearman_p": 0.00027317473220367757
+    },
+    "H": {
+      "n": 160,
+      "mos_mean": 4.3660325,
+      "uiqm_mean": 2.809502528256345,
+      "uciqe_mean": 0.30351768702545956,
+      "uiqm_pearson_r": 0.36164298899753156,
+      "uiqm_pearson_p": 2.6192942128471607e-06,
+      "uiqm_spearman_rho": 0.3463731588928907,
+      "uiqm_spearman_p": 7.235474715024572e-06,
+      "uciqe_pearson_r": 0.5026194248058129,
+      "uciqe_pearson_p": 1.2661333140078683e-11,
+      "uciqe_spearman_rho": 0.4816788363405402,
+      "uciqe_spearman_p": 1.1310674340172059e-10
+    },
+    "LL": {
+      "n": 160,
+      "mos_mean": 4.01997375,
+      "uiqm_mean": 2.486888140451236,
+      "uciqe_mean": 0.3232804510326472,
+      "uiqm_pearson_r": 0.36376551104467747,
+      "uiqm_pearson_p": 2.2647373457521233e-06,
+      "uiqm_spearman_rho": 0.3846071022846912,
+      "uiqm_spearman_p": 5.13224990548362e-07,
+      "uciqe_pearson_r": 0.4651970007533289,
+      "uciqe_pearson_p": 5.728668997410928e-10,
+      "uciqe_spearman_rho": 0.4660497964153632,
+      "uciqe_spearman_p": 5.278493592115788e-10
+    },
+    "T": {
+      "n": 160,
+      "mos_mean": 3.8291956249999997,
+      "uiqm_mean": 2.3440881864392358,
+      "uciqe_mean": 0.3188307017690457,
+      "uiqm_pearson_r": 0.5488650443805877,
+      "uiqm_pearson_p": 5.723451814688584e-14,
+      "uiqm_spearman_rho": 0.5596829954295091,
+      "uiqm_spearman_p": 1.4307438574034888e-14,
+      "uciqe_pearson_r": 0.3065237768997226,
+      "uciqe_pearson_p": 8.074599759908064e-05,
+      "uciqe_spearman_rho": 0.36974393530997307,
+      "uciqe_spearman_p": 1.4950477719063054e-06
+    }
+  },
+  "method_means": {
+    "UWB-VCSE": {
+      "mos": 6.7791,
+      "uiqm": 2.6249,
+      "uciqe": 0.3654
+    },
+    "GLN-CHE": {
+      "mos": 5.994,
+      "uiqm": 2.9009,
+      "uciqe": 0.343
+    },
+    "CBF": {
+      "mos": 5.8747,
+      "uiqm": 2.8232,
+      "uciqe": 0.327
+    },
+    "CHS": {
+      "mos": 5.5481,
+      "uiqm": 2.3114,
+      "uciqe": 0.4217
+    },
+    "TS": {
+      "mos": 4.9908,
+      "uiqm": 2.8828,
+      "uciqe": 0.2688
+    },
+    "HP": {
+      "mos": 4.821,
+      "uiqm": 2.5178,
+      "uciqe": 0.3745
+    },
+    "UNTV": {
+      "mos": 4.6083,
+      "uiqm": 2.3349,
+      "uciqe": 0.3606
+    },
+    "L2UWE": {
+      "mos": 4.4407,
+      "uiqm": 2.7126,
+      "uciqe": 0.3138
+    },
+    "Bayesian": {
+      "mos": 4.2977,
+      "uiqm": 2.8936,
+      "uciqe": 0.2696
+    },
+    "Ucolor": {
+      "mos": 4.1816,
+      "uiqm": 2.6113,
+      "uciqe": 0.2756
+    },
+    "RCP": {
+      "mos": 3.6921,
+      "uiqm": 2.6086,
+      "uciqe": 0.318
+    },
+    "VR": {
+      "mos": 3.5242,
+      "uiqm": 2.8933,
+      "uciqe": 0.3242
+    },
+    "IBLA": {
+      "mos": 3.2891,
+      "uiqm": 2.3251,
+      "uciqe": 0.3303
+    },
+    "UTV": {
+      "mos": 2.4781,
+      "uiqm": 2.3377,
+      "uciqe": 0.3391
+    },
+    "Original": {
+      "mos": 1.8784,
+      "uiqm": 2.1589,
+      "uciqe": 0.2576
+    },
+    "UWCNN": {
+      "mos": 1.5609,
+      "uiqm": 2.2818,
+      "uciqe": 0.2335
+    }
+  }
+}

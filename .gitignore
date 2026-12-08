@@ -1,0 +1,41 @@
+# Python environments & caches
+.venv/
+.venv312/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Local private/meta/earlier-draft workspace files (kept local only)
+ARCHITECTURE.md
+LITERATURE.md
+MEMORY.md
+RULES.md
+TASKS.md
+THEORY.md
+London conference- payment bill.jpg
+Advancing_Underwater Exploration Technologies with Deep Learning_and_Computer Vision.pdf
+Deep Underwater AI Vision Research.pdf
+underwater_enhancement_reproducibility.ipynb
+
+# Large datasets, raw archives, checkpoints, and scratch dirs
+data/
+data.zip
+*.pt
+*.pth
+*.onnx
+*.safetensors
+experiments_train/
+results/checkpoints/
+src/external_funie/funie_generator.pth
+src/external_puienet/
+src/external_ust/
+src/external_dm_water/
+
+# Superseded exploratory plots
+results/fig1_uieb_vs_euvp_dark.png
+results/fig2_uid2021_mos_audit.png
+results/fig3_suim_2x2_deeplab.png
+results/fig3_suim_downstream_delta.png
+results/paper_reported_metrics.png
+results/psnr_range_check.png

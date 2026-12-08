@@ -1,0 +1,31 @@
+{
+  "WaterNet_Pretrained": {
+    "params": 1090668,
+    "gmacs_256": 71.423
+  },
+  "FUnIEGAN_Pretrained": {
+    "params": 7019587,
+    "gmacs_256": 3.582
+  },
+  "UShapeTransformer": {
+    "params": 31589775,
+    "gmacs_256": 26.031
+  },
+  "PUIENet_MC1": {
+    "params": 1401019,
+    "gmacs_256": 23.379
+  },
+  "DM_Underwater_10DDIM": {
+    "params": 10705563,
+    "gmacs_256_per_step": 66.873,
+    "gmacs_256": 668.734
+  },
+  "DeepLabV3_MobileNetV3_192x256": {
+    "params": 11022136,
+    "gmacs_192x256": 1.843
+  },
+  "SegFormer_B0_192x256": {
+    "params": 3716200,
+    "gmacs_192x256": 1.303
+  }
+}

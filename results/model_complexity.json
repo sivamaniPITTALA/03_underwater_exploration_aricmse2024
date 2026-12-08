@@ -1,0 +1,26 @@
+{
+  "WaterGatedFusionNet(16)": {
+    "params": 11614,
+    "gmacs_256": 0.720372224
+  },
+  "ResidualUNet(24)": {
+    "params": 262779,
+    "gmacs_256": 3.595567104
+  },
+  "PI_ColorUNet(24)": {
+    "params": 270717,
+    "gmacs_256": 3.605011776
+  },
+  "WaterNet_Official(tnwei)": {
+    "params": 1090668,
+    "gmacs_256": 71.422705664
+  },
+  "FUnIEGAN_Generator": {
+    "params": 7019587,
+    "gmacs_256": 3.581935616
+  },
+  "DeepLabV3_MobileNetV3_SUIM": {
+    "params": 11022136,
+    "gmacs_256": 1.843154304
+  }
+}

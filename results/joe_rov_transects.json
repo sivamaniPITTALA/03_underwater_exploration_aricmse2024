@@ -1,0 +1,102 @@
+[
+  {
+    "scene": "noaa_daisy_bank_rov.jpg",
+    "label": "Daisy Bank Benthic Sponge Transect (NOAA OER)",
+    "ckpt_domain": "UIEB",
+    "eval_wh": [
+      512,
+      384
+    ],
+    "sea_thru": {
+      "att_log_r_g": 0.56590336561203,
+      "att_log_b_g": 0.4558336138725281,
+      "beta_rg_ratio": 1.3274247112283921,
+      "beta_bg_ratio": 1.1590994517839646,
+      "veiling_b_inf": 0.7959931294123331,
+      "veiling_r_over_g": 0.848648421796771,
+      "mean_transmittance": 0.9423752354314788,
+      "lin_luminance": 0.17244194447994232,
+      "lin_rms_contrast": 0.16277779638767242,
+      "forward_edge_energy": 0.021670572459697723,
+      "legacy_red_deficit_srgb": 0.08225195854902267
+    },
+    "piv2_tr_mean": 0.7252349257469177,
+    "piv2_b_mean": 0.11355120688676834,
+    "piv2_alpha_mean": 0.9564293622970581
+  },
+  {
+    "scene": "noaa_pockmark_rov.jpg",
+    "label": "Seafloor Push-Corer & Sediment Plume (NOAA OER)",
+    "ckpt_domain": "UIEB",
+    "eval_wh": [
+      512,
+      336
+    ],
+    "sea_thru": {
+      "att_log_r_g": 0.3109019100666046,
+      "att_log_b_g": 0.6799250245094299,
+      "beta_rg_ratio": 1.091547985513086,
+      "beta_bg_ratio": 0.8610894531595142,
+      "veiling_b_inf": 0.4405130644639333,
+      "veiling_r_over_g": 0.7979956320048929,
+      "mean_transmittance": 0.8115430454260226,
+      "lin_luminance": 0.18214009702205658,
+      "lin_rms_contrast": 0.17553557455539703,
+      "forward_edge_energy": 0.01215519942343235,
+      "legacy_red_deficit_srgb": 0.017588188871741295
+    },
+    "piv2_tr_mean": 0.7416815161705017,
+    "piv2_b_mean": 0.07817087322473526,
+    "piv2_alpha_mean": 0.9545103311538696
+  },
+  {
+    "scene": "noaa_dike_coral_rov.jpg",
+    "label": "Deep Discoverer ROV on Volcanic Coral Dike (NOAA OER)",
+    "ckpt_domain": "EUVP_Dark",
+    "eval_wh": [
+      512,
+      288
+    ],
+    "sea_thru": {
+      "att_log_r_g": 1.1304597854614258,
+      "att_log_b_g": -0.577044665813446,
+      "beta_rg_ratio": 1.1078399656402376,
+      "beta_bg_ratio": 0.7798998035901243,
+      "veiling_b_inf": 0.17371920496225357,
+      "veiling_r_over_g": 0.42361267498465266,
+      "mean_transmittance": 0.9840025541515569,
+      "lin_luminance": 0.01036869827657938,
+      "lin_rms_contrast": 0.027344660833477974,
+      "forward_edge_energy": 0.002326526679098606,
+      "legacy_red_deficit_srgb": 0.05746910348534584
+    },
+    "piv2_tr_mean": 0.9285002946853638,
+    "piv2_b_mean": 0.0691230520606041,
+    "piv2_alpha_mean": 0.8961636424064636
+  },
+  {
+    "scene": "noaa_yorktown_wreck_rov.jpg",
+    "label": "USS Yorktown Abyssal Wreck Floodlight (NOAA OER)",
+    "ckpt_domain": "EUVP_Dark",
+    "eval_wh": [
+      512,
+      288
+    ],
+    "sea_thru": {
+      "att_log_r_g": 5.019553184509277,
+      "att_log_b_g": -0.31096741557121277,
+      "beta_rg_ratio": 1.3787166685795647,
+      "beta_bg_ratio": 0.8486501359372834,
+      "veiling_b_inf": 0.6206903719902038,
+      "veiling_r_over_g": 0.020658025426270227,
+      "mean_transmittance": 0.9943434363623006,
+      "lin_luminance": 0.048391323536634445,
+      "lin_rms_contrast": 0.1161477267742157,
+      "forward_edge_energy": 0.0064879413694143295,
+      "legacy_red_deficit_srgb": 0.2038060426712036
+    },
+    "piv2_tr_mean": 0.8740876317024231,
+    "piv2_b_mean": 0.0671778991818428,
+    "piv2_alpha_mean": 0.9272865653038025
+  }
+]
