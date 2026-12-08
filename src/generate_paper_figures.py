@@ -156,13 +156,13 @@ def make_fig2(p1401: dict, phys: dict, out_path: Path) -> None:
     b2 = axes[1].bar(x2, lr_auc, w2, label="Sea-Thru LogReg (10 feat.)", color="#0284c7")
     b3 = axes[1].bar(x2 + w2, rf_auc, w2, label="Sea-Thru RF (10 feat.)", color="#15803d")
     axes[1].axhline(0.50, color="#991b1b", linestyle="--", linewidth=1.1, label="Chance (0.50)")
-    axes[1].set_xticks(x2, c_labels, fontsize=9.2, fontweight="bold", rotation=28, ha="right")
+    axes[1].set_xticks(x2, c_labels, fontsize=10.0, fontweight="bold", rotation=28, ha="right")
     axes[1].tick_params(axis="y", labelsize=10.0)
-    axes[1].set_ylim(0.35, 1.00)
+    axes[1].set_ylim(0.35, 1.08)
     axes[1].set_ylabel("5-Fold Cross-Validated ROC-AUC", fontsize=11.0, fontweight="bold")
     axes[1].set_title("A Priori Regime Prediction (y = I[ΔPSNR > 0])", fontweight="bold", fontsize=11.5)
     axes[1].grid(axis="y", alpha=0.25)
-    axes[1].legend(frameon=False, fontsize=9.2, loc="upper right", ncol=2)
+    axes[1].legend(frameon=True, facecolor="white", framealpha=0.92, edgecolor="#cbd5e1", fontsize=9.2, loc="upper right", ncol=2)
     for bar in list(b2) + list(b3):
         axes[1].annotate(
             f"{bar.get_height():.2f}",
@@ -219,13 +219,13 @@ def make_fig3(suim: dict, suim_pi: dict, out_path: Path) -> None:
         b2[idx].set_linewidth(1.5)
     axes[0].axhline(dl_miou[0], color="#1d4ed8", linestyle=":", linewidth=1.1)
     axes[0].axhline(sf_miou[0], color="#0f766e", linestyle="--", linewidth=1.1)
-    axes[0].set_xticks(x, labels, fontsize=9.1, fontweight="bold", rotation=34, ha="right")
+    axes[0].set_xticks(x, labels, fontsize=10.0, fontweight="bold", rotation=34, ha="right")
     axes[0].tick_params(axis="y", labelsize=10.0)
-    axes[0].set_ylim(0.40, 0.725)
+    axes[0].set_ylim(0.40, 0.748)
     axes[0].set_ylabel("8-Class Macro mIoU (192×256)", fontsize=11.0, fontweight="bold")
     axes[0].set_title("2×2 Domain Adaptation & PI-ColorUNet v2 (CNN vs. ViT)", fontweight="bold", fontsize=11.4)
     axes[0].grid(axis="y", alpha=0.25)
-    axes[0].legend(frameon=False, fontsize=9.5, loc="upper right")
+    axes[0].legend(frameon=True, facecolor="white", framealpha=0.92, edgecolor="#cbd5e1", fontsize=9.4, loc="upper right")
     for bar in list(b1) + list(b2):
         axes[0].annotate(
             f"{bar.get_height():.3f}",
@@ -269,13 +269,13 @@ def make_fig3(suim: dict, suim_pi: dict, out_path: Path) -> None:
         b4[idx].set_linewidth(1.5)
     axes[1].axhline(dl_bnd[0], color="#2563eb", linestyle=":", linewidth=1.1)
     axes[1].axhline(sf_bnd[0], color="#14b8a6", linestyle="--", linewidth=1.1)
-    axes[1].set_xticks(xb, blabels, fontsize=9.2, fontweight="bold", rotation=32, ha="right")
+    axes[1].set_xticks(xb, blabels, fontsize=10.0, fontweight="bold", rotation=32, ha="right")
     axes[1].tick_params(axis="y", labelsize=10.0)
-    axes[1].set_ylim(0.20, 0.435)
+    axes[1].set_ylim(0.20, 0.452)
     axes[1].set_ylabel("Macro Boundary mIoU (2% diag band)", fontsize=11.0, fontweight="bold")
     axes[1].set_title("Boundary Localization Preservation Across Domains", fontweight="bold", fontsize=11.4)
     axes[1].grid(axis="y", alpha=0.25)
-    axes[1].legend(frameon=False, fontsize=9.5, loc="upper right")
+    axes[1].legend(frameon=True, facecolor="white", framealpha=0.92, edgecolor="#cbd5e1", fontsize=9.4, loc="upper right")
     for bar in list(b3) + list(b4):
         axes[1].annotate(
             f"{bar.get_height():.3f}",
@@ -356,7 +356,7 @@ def make_fig4(uieb_pi: dict, euvp_pi: dict, suim: dict, suim_pi: dict, out_path:
     x2 = np.arange(len(sf_items))
     b_sf = axes[1].bar(x2, [v for _, v, _ in sf_items], width=0.58, color=[c for _, _, c in sf_items])
     axes[1].axhline(suim["segformer_matched_192x256__Raw_to_raw_identity"]["macro_miou"], color="#1e293b", linestyle="--", linewidth=1.1)
-    axes[1].set_xticks(x2, [k for k, _, _ in sf_items], fontsize=9.4, fontweight="bold", rotation=24, ha="right")
+    axes[1].set_xticks(x2, [k for k, _, _ in sf_items], fontsize=10.0, fontweight="bold", rotation=24, ha="right")
     axes[1].tick_params(axis="y", labelsize=10.0)
     axes[1].set_ylim(0.58, 0.692)
     axes[1].set_ylabel("SUIM SegFormer-B0 Macro mIoU (n=110)", fontsize=11.0, fontweight="bold")
@@ -497,7 +497,9 @@ def make_fig6_lambda_sweep(sweep_path: Path, out_path: Path) -> None:
     ax1_r = axes[0].twinx()
     l1 = axes[0].plot(x, psnr, color="#1d4ed8", marker="s", linewidth=2.3, markersize=7.5, label="UIEB Test PSNR (dB)")
     l2 = ax1_r.plot(x, lpips_v, color="#7c3aed", marker="o", linewidth=2.3, markersize=7.5, label="UIEB Test LPIPS (lower=better)")
-    axes[0].set_xticks(x, lams, fontsize=10.5, fontweight="bold")
+    axes[0].set_xticks(x, lams, fontsize=10.2, fontweight="bold")
+    axes[0].tick_params(axis="y", labelsize=10.0)
+    ax1_r.tick_params(axis="y", labelsize=10.0)
     axes[0].set_xlabel("Task Feedback Weight λ_task", fontsize=11.0, fontweight="bold")
     axes[0].set_ylabel("UIEB Test PSNR (dB)", color="#1d4ed8", fontsize=11.0, fontweight="bold")
     ax1_r.set_ylabel("UIEB Test LPIPS (AlexNet)", color="#7c3aed", fontsize=11.0, fontweight="bold")
@@ -508,29 +510,67 @@ def make_fig6_lambda_sweep(sweep_path: Path, out_path: Path) -> None:
     for xi, pv, lv in zip(x, psnr, lpips_v):
         p_off = (-10, 10) if xi == 3 else (0, 8)
         l_off = (12, -15) if xi == 3 else ((0, -13) if xi == 4 else (0, 8))
-        axes[0].annotate(f"{pv:.2f}", (xi, pv), xytext=p_off, textcoords="offset points", ha="center", fontsize=8.5, color="#1d4ed8", fontweight="bold")
-        ax1_r.annotate(f"{lv:.4f}", (xi, lv), xytext=l_off, textcoords="offset points", ha="center", fontsize=8.5, color="#6d28d9", fontweight="bold")
+        axes[0].annotate(f"{pv:.2f}", (xi, pv), xytext=p_off, textcoords="offset points", ha="center", fontsize=8.8, color="#1d4ed8", fontweight="bold")
+        ax1_r.annotate(f"{lv:.4f}", (xi, lv), xytext=l_off, textcoords="offset points", ha="center", fontsize=8.8, color="#6d28d9", fontweight="bold")
     lines_0 = l1 + l2
-    axes[0].legend(lines_0, [ln.get_label() for ln in lines_0], loc="lower center", bbox_to_anchor=(0.38, 0.04), fontsize=9.0, frameon=True, facecolor="white", framealpha=0.95)
+    axes[0].legend(lines_0, [ln.get_label() for ln in lines_0], loc="lower center", bbox_to_anchor=(0.38, 0.04), fontsize=9.2, frameon=True, facecolor="white", framealpha=0.95)
 
     l3 = axes[1].plot(x, sf_miou, color="#0f766e", marker="^", linewidth=2.4, markersize=8.0, label="Zero-Shot SegFormer-B0 mIoU (ViT)")
     l4 = axes[1].plot(x, dl_miou, color="#dc2626", marker="D", linewidth=2.2, markersize=7.0, label="Zero-Shot DeepLabV3 mIoU (CNN)")
-    axes[1].set_xticks(x, lams, fontsize=10.5, fontweight="bold")
+    axes[1].set_xticks(x, lams, fontsize=10.2, fontweight="bold")
+    axes[1].tick_params(axis="y", labelsize=10.0)
     axes[1].set_xlabel("Task Feedback Weight λ_task", fontsize=11.0, fontweight="bold")
     axes[1].set_ylabel("SUIM Zero-Shot Macro mIoU (n=110)", fontsize=11.0, fontweight="bold")
     axes[1].set_title("Downstream Semantic Alignment Sensitivity", fontweight="bold", fontsize=11.5)
     axes[1].set_ylim(0.573, 0.657)
     axes[1].grid(True, alpha=0.25)
     for xi, sv, dv in zip(x, sf_miou, dl_miou):
-        axes[1].annotate(f"{sv:.4f}", (xi, sv), xytext=(0, 7), textcoords="offset points", ha="center", fontsize=8.5, color="#0f766e", fontweight="bold")
-        axes[1].annotate(f"{dv:.4f}", (xi, dv), xytext=(0, -14), textcoords="offset points", ha="center", fontsize=8.5, color="#dc2626", fontweight="bold")
-    axes[1].legend(loc="center right", fontsize=9.2, frameon=True, facecolor="white", framealpha=0.95)
+        axes[1].annotate(f"{sv:.4f}", (xi, sv), xytext=(0, 7), textcoords="offset points", ha="center", fontsize=8.8, color="#0f766e", fontweight="bold")
+        axes[1].annotate(f"{dv:.4f}", (xi, dv), xytext=(0, -14), textcoords="offset points", ha="center", fontsize=8.8, color="#dc2626", fontweight="bold")
+    axes[1].legend(loc="center right", fontsize=9.4, frameon=True, facecolor="white", framealpha=0.95)
 
     fig.suptitle(
         "Sensitivity Sweep Over SegFormer Task Feedback Weight λ_task (Stratified UIEB Train Subset → UIEB Test & SUIM Zero-Shot)",
         fontsize=12.2,
         fontweight="bold",
     )
+    fig.tight_layout()
+    _save_multi_format(fig, out_path)
+    plt.close(fig)
+
+
+def make_fig8_robotics_pipeline(out_path: Path) -> None:
+    """Clean system block schematic of ROS 2 / MOOS-IvP embedded subsea perception payload."""
+    fig, ax = plt.subplots(figsize=(14.5, 4.4))
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+    ax.set_title(
+        "Embedded Marine Robotics Payload Pipeline (ROS 2 / MOOS-IvP Front-End Integration)",
+        fontweight="bold",
+        fontsize=12.0,
+        pad=8,
+    )
+
+    _draw_box(ax, 0.012, 0.37, 0.145, 0.28, "Subsea Camera Driver", "ROS 2 sensor_msgs/Image\nNormalized sRGB x ∈ [0,1]^3", fc="#f1f5f9", ec="#475569", fs=9.2)
+    _draw_box(ax, 0.185, 0.37, 0.175, 0.28, "10-Feature Sea-Thru\nPhysical Pre-Gate", "κ=βR/βG, B_∞, T̄_7×7\nROC-AUC ≤ 0.8913 (CPU < 2ms)", fc="#fef3c7", ec="#d97706", fs=9.2)
+    _draw_box(ax, 0.388, 0.67, 0.185, 0.22, "Bypass Branch (ΔPSNR < 0)", "Near-field / High-clarity\nZero compute & telemetry waste", fc="#e2e8f0", ec="#64748b", fs=9.0)
+    _draw_box(ax, 0.388, 0.14, 0.215, 0.38, "PI-ColorUNet v2 Engine\n(TensorRT FP16 / Orin)", "341k params · 4.473 GMACs\n• κ < 1.0: Soft α_R & γ_R gate\n• Haar Wiener–Stein + CrossAttn", fc="#dbeafe", ec="#2563eb", fs=9.0)
+    _draw_box(ax, 0.635, 0.37, 0.135, 0.28, "Task-Safe Mux", "Confidence α(x)\ny_out ∈ [0,1]^3", fc="#dcfce7", ec="#15803d", fs=9.2)
+    _draw_box(ax, 0.800, 0.57, 0.188, 0.28, "Semantic Scene Parser", "SegFormer-B0 / DeepLabV3\n8-class SUIM + Boundary IoU", fc="#ede9fe", ec="#6d28d9", fs=9.0)
+    _draw_box(ax, 0.800, 0.14, 0.188, 0.28, "AUV/ROV Autonomy Bus", "MOOS-IvP / VIO-SLAM Keypoints\n& Tether Telemetry Compression", fc="#fee2e2", ec="#b91c1c", fs=9.0)
+
+    _draw_arrow(ax, 0.157, 0.51, 0.185, 0.51)
+    _draw_arrow(ax, 0.360, 0.58, 0.388, 0.78, color="#64748b")
+    _draw_arrow(ax, 0.360, 0.44, 0.388, 0.34, color="#2563eb")
+    _draw_arrow(ax, 0.573, 0.78, 0.635, 0.56, color="#64748b")
+    _draw_arrow(ax, 0.603, 0.34, 0.635, 0.45, color="#2563eb")
+    _draw_arrow(ax, 0.770, 0.56, 0.800, 0.71, color="#6d28d9")
+    _draw_arrow(ax, 0.770, 0.46, 0.800, 0.28, color="#b91c1c")
+
+    ax.text(0.352, 0.75, "ΔPSNR < 0", fontsize=8.4, fontweight="bold", color="#475569", ha="center", bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.88))
+    ax.text(0.352, 0.25, "Enhance", fontsize=8.4, fontweight="bold", color="#1d4ed8", ha="center", bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.88))
+
     fig.tight_layout()
     _save_multi_format(fig, out_path)
     plt.close(fig)
@@ -555,6 +595,7 @@ def main() -> None:
     sweep_p = res / "joe_lambda_sweep.json"
     if sweep_p.is_file():
         make_fig6_lambda_sweep(sweep_p, res / "fig6_lambda_sensitivity.png")
+    make_fig8_robotics_pipeline(res / "fig8_robotics_payload_pipeline.png")
     print("Generated figures successfully.")
 
 

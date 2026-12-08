@@ -50,6 +50,73 @@ from run_upgrade_suim_2x2 import (
 )
 
 
+def _bootstrap_ci95(values: np.ndarray, n_boot: int = 5000, seed: int = 17) -> Tuple[float, float]:
+    rng = np.random.default_rng(seed)
+    n = len(values)
+    idx = rng.integers(0, n, size=(n_boot, n))
+    means = values[idx].mean(axis=1)
+    lo, hi = np.percentile(means, [2.5, 97.5])
+    return float(values.mean()), float(0.5 * (hi - lo))
+
+
+def evaluate_gpu_test_with_ci(
+    model: nn.Module,
+    dataset: str,
+    save_dir: Path,
+    tag: str,
+    device: torch.device,
+) -> dict:
+    from underwater_suite import compute_uiqm
+
+    root = Path("data") / dataset
+    test_pairs = discover_pairs(root / "test" / "inputs", root / "test" / "references")
+    model = model.to(device).eval()
+
+    try:
+        import lpips
+        lpips_fn = lpips.LPIPS(net="alex").to(device).eval()
+    except Exception:
+        lpips_fn = None
+
+    psnrs, ssims, lpipss, uiqms = [], [], [], []
+    with torch.inference_mode():
+        for xp, yp in test_pairs:
+            with Image.open(xp) as xi, Image.open(yp) as yi:
+                x_np, y_np = pil_to_float01(xi), pil_to_float01(yi)
+            x_t = torch.from_numpy(x_np.transpose(2, 0, 1)).unsqueeze(0).to(device)
+            pred_t = model(x_t)
+            pred_np = pred_t.squeeze(0).cpu().numpy().transpose(1, 2, 0)
+            m = compute_full_ref_metrics(pred_np, y_np, data_range=1.0)
+            psnrs.append(m["psnr_db"])
+            ssims.append(m["ssim"])
+            uiqms.append(compute_uiqm(pred_np)["uiqm"])
+            if lpips_fn is not None:
+                y_t = torch.from_numpy(y_np.transpose(2, 0, 1)).unsqueeze(0).to(device)
+                lp_v = float(lpips_fn(pred_t * 2.0 - 1.0, y_t * 2.0 - 1.0).item())
+                lpipss.append(lp_v)
+
+    res = {
+        "dataset": dataset,
+        "tag": tag,
+        "n": len(test_pairs),
+        "psnr_mean": _bootstrap_ci95(np.array(psnrs))[0],
+        "psnr_ci95": _bootstrap_ci95(np.array(psnrs))[1],
+        "ssim_mean": _bootstrap_ci95(np.array(ssims))[0],
+        "ssim_ci95": _bootstrap_ci95(np.array(ssims))[1],
+        "uiqm_mean": _bootstrap_ci95(np.array(uiqms))[0],
+        "uiqm_ci95": _bootstrap_ci95(np.array(uiqms))[1],
+    }
+    if lpipss:
+        res["lpips_mean"], res["lpips_ci95"] = _bootstrap_ci95(np.array(lpipss))
+    if hasattr(model, "get_dispersion_exponents"):
+        res["gamma_r"], res["gamma_b"] = model.get_dispersion_exponents()
+
+    out_json = save_dir / f"{dataset}_{tag}_test_ci95.json"
+    out_json.write_text(json.dumps(res, indent=2), encoding="utf-8")
+    print(f"[{dataset}:{tag} Test CI95] " + json.dumps(res))
+    return res
+
+
 def train_gpu_enhancer(
     model: nn.Module,
     name: str,
@@ -62,6 +129,7 @@ def train_gpu_enhancer(
     seed: int = 17,
     task_loss_fn: nn.Module | None = None,
     lambda_task: float = 0.0,
+    save_dir: Path = Path("results/checkpoints_gpu"),
 ) -> Path:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     set_global_seed(seed)
@@ -89,8 +157,8 @@ def train_gpu_enhancer(
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs, eta_min=1e-6)
     scaler = torch.amp.GradScaler(enabled=(device.type == "cuda"))
 
-    ckpt_path = Path("results/checkpoints_gpu") / f"{dataset}_{name}_200ep_best.pt"
-    ckpt_path.parent.mkdir(parents=True, exist_ok=True)
+    save_dir.mkdir(parents=True, exist_ok=True)
+    ckpt_path = save_dir / f"{dataset}_{name}_{epochs}ep_best.pt"
     best_val = float("inf")
 
     for epoch in range(1, epochs + 1):
@@ -195,26 +263,36 @@ def train_joint_enhancer_segmenter(
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", choices=["EUVP_Dark", "UIEB"], default="EUVP_Dark")
+    parser.add_argument("--dataset", choices=["EUVP_Dark", "UIEB"], default="UIEB")
     parser.add_argument("--epochs", type=int, default=200)
     parser.add_argument("--suim-epochs", type=int, default=60)
     parser.add_argument("--batch-size", type=int, default=16)
-    parser.add_argument("--lambda-task", type=float, default=0.15)
+    parser.add_argument("--width", type=int, default=24)
+    parser.add_argument("--lambda-task", type=float, default=0.08)
+    parser.add_argument("--piv2-only", action="store_true", help="Train and evaluate only PI-ColorUNet v2")
+    parser.add_argument("--save-dir", type=Path, default=Path("results/checkpoints_gpu"))
     args = parser.parse_args()
 
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"CUDA available: {torch.cuda.is_available()} | device count: {torch.cuda.device_count()}")
     root = Path("data") / args.dataset
     tr_p = discover_pairs(root / "train" / "inputs", root / "train" / "references")
     va_p = discover_pairs(root / "val" / "inputs", root / "val" / "references")
     task_loss_fn = SegFormerTaskFeedbackLoss(num_stages=3, weights=(0.5, 0.3, 0.2)) if args.lambda_task > 0 else None
-    for name, mdl, use_task in [
-        ("ResidualUNet_w48", ResidualUNet(width=48), False),
-        ("PI_ColorUNet_w48", PI_ColorUNet(width=48), False),
-        ("PI_ColorUNetV2_Full", PI_ColorUNetV2(width=48, use_spectral_physics=True, use_wavelet=True, use_residual_gate=True), True),
-        ("WaterGatedFusionNet_w32", WaterGatedFusionNet(width=32), False),
-    ]:
+
+    candidates = [
+        (f"PI_ColorUNetV2_w{args.width}", PI_ColorUNetV2(width=args.width, use_spectral_physics=True, use_wavelet=True, use_residual_gate=True), True),
+    ]
+    if not args.piv2_only:
+        candidates.extend([
+            ("ResidualUNet_w48", ResidualUNet(width=48), False),
+            ("PI_ColorUNet_w48", PI_ColorUNet(width=48), False),
+            ("WaterGatedFusionNet_w32", WaterGatedFusionNet(width=32), False),
+        ])
+
+    for name, mdl, use_task in candidates:
         print(f"Training {name} ({count_parameters(mdl):,} params) on {args.dataset} for {args.epochs} epochs")
-        train_gpu_enhancer(
+        ckpt = train_gpu_enhancer(
             mdl,
             name,
             args.dataset,
@@ -224,7 +302,15 @@ def main() -> None:
             batch_size=args.batch_size,
             task_loss_fn=task_loss_fn if use_task else None,
             lambda_task=args.lambda_task if use_task else 0.0,
+            save_dir=args.save_dir,
         )
+        best_sd = torch.load(ckpt, map_location="cpu", weights_only=True)["model_state_dict"]
+        mdl.load_state_dict(best_sd)
+        if name.startswith("PI_ColorUNetV2"):
+            conv_path = args.save_dir / "pi_colorunet_v2_256_converged.pth"
+            torch.save({"model": best_sd, "dataset": args.dataset, "epochs": args.epochs, "width": args.width}, conv_path)
+            print(f"Saved canonical converged weights -> {conv_path}")
+        evaluate_gpu_test_with_ci(mdl, args.dataset, args.save_dir, name, device)
 
 
 if __name__ == "__main__":

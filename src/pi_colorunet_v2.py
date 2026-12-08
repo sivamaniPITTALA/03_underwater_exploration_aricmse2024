@@ -25,14 +25,45 @@ def haar_dwt2d(x: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor, torch.Tenso
 
 
 def haar_idwt2d(ll: torch.Tensor, lh: torch.Tensor, hl: torch.Tensor, hh: torch.Tensor) -> torch.Tensor:
-    """Exact inverse 2D Haar IDWT reconstructing (B, C, H, W)."""
+    """Exact inverse 2D Haar IDWT reconstructing (B, C, H, W) using ONNX opset-14 safe tensor ops."""
     b, c, h2, w2 = ll.shape
-    out = ll.new_empty((b, c, h2 * 2, w2 * 2))
-    out[..., 0::2, 0::2] = 0.5 * (ll + lh + hl + hh)
-    out[..., 0::2, 1::2] = 0.5 * (ll - lh + hl - hh)
-    out[..., 1::2, 0::2] = 0.5 * (ll + lh - hl - hh)
-    out[..., 1::2, 1::2] = 0.5 * (ll - lh - hl + hh)
-    return out
+    p00 = 0.5 * (ll + lh + hl + hh)
+    p01 = 0.5 * (ll - lh + hl - hh)
+    p10 = 0.5 * (ll + lh - hl - hh)
+    p11 = 0.5 * (ll - lh - hl + hh)
+    row0 = torch.stack((p00, p01), dim=-1).reshape(b, c, h2, w2 * 2)
+    row1 = torch.stack((p10, p11), dim=-1).reshape(b, c, h2, w2 * 2)
+    return torch.stack((row0, row1), dim=3).reshape(b, c, h2 * 2, w2 * 2)
+
+
+class LinearRadianceEOTF(nn.Module):
+    """Differentiable IEC 61966-2-1 sRGB EOTF / power-law de-gamma linearization module."""
+
+    def __init__(self, mode: str = "iec_srgb", eps: float = 1e-4):
+        super().__init__()
+        if mode not in ("iec_srgb", "gamma22"):
+            raise ValueError(f"Unsupported linearization mode: {mode}")
+        self.mode = mode
+        self.eps = eps
+
+    def to_linear(self, x_srgb: torch.Tensor) -> torch.Tensor:
+        x = torch.clamp(x_srgb, 0.0, 1.0)
+        if self.mode == "gamma22":
+            return torch.pow(torch.clamp(x, min=self.eps), 2.2)
+        low = x / 12.92
+        high = torch.pow(torch.clamp((x + 0.055) / 1.055, min=self.eps), 2.4)
+        return torch.where(x <= 0.04045, low, high)
+
+    def to_srgb(self, x_lin: torch.Tensor) -> torch.Tensor:
+        x = torch.clamp(x_lin, 0.0, 1.0)
+        if self.mode == "gamma22":
+            return torch.pow(torch.clamp(x, min=self.eps), 1.0 / 2.2)
+        low = 12.92 * x
+        high = 1.055 * torch.pow(torch.clamp(x, min=self.eps), 1.0 / 2.4) - 0.055
+        return torch.clamp(torch.where(x <= 0.0031308, low, high), 0.0, 1.0)
+
+    def forward(self, x_srgb: torch.Tensor) -> torch.Tensor:
+        return self.to_linear(x_srgb)
 
 
 class ConvBlock(nn.Module):
@@ -210,7 +241,11 @@ class PI_ColorUNetV2(nn.Module):
         gb = float((0.5 + F.softplus(self.theta_b)).item())
         return gr, gb
 
-    def forward_with_aux(self, x: torch.Tensor) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
+    def forward_with_aux(
+        self,
+        x: torch.Tensor,
+        spectral_kappa: torch.Tensor | float | None = None,
+    ) -> Tuple[torch.Tensor, Dict[str, torch.Tensor]]:
         h, w = x.shape[-2:]
         ph, pw = (-h) % 8, (-w) % 8
         xp = F.pad(x, (0, pw, 0, ph), mode="replicate") if (ph or pw) else x
@@ -222,12 +257,24 @@ class PI_ColorUNetV2(nn.Module):
         d1 = self.dec1(torch.cat((self.up1(d2), e1), dim=1))
 
         dark_cue = compute_dark_channel_cues(xp)
+        gate_r = None
         if self.use_spectral_physics:
             backscatter = self.backscatter_attn(d1, dark_cue)
             tg = 0.15 + 0.85 * torch.sigmoid(self.tg_head(d1))
             gamma_r = 1.0 + F.softplus(self.theta_r)
             gamma_b = 0.5 + F.softplus(self.theta_b)
+            if spectral_kappa is not None:
+                kv = torch.as_tensor(spectral_kappa, device=x.device, dtype=x.dtype)
+                if kv.ndim == 0:
+                    kv = kv.view(1, 1, 1, 1)
+                elif kv.ndim == 1:
+                    kv = kv.view(-1, 1, 1, 1)
+                gate_r = torch.clamp(kv, min=0.25, max=1.0)
+                gamma_r = 1.0 + gate_r * (gamma_r - 1.0)
             tr = torch.pow(tg, gamma_r)
+            if gate_r is not None:
+                min_tr = torch.where(gate_r < 1.0, 0.35 + 0.25 * (1.0 - gate_r), torch.full_like(gate_r, 0.12))
+                tr = torch.maximum(tr, min_tr)
             tb = torch.pow(tg, gamma_b)
             transmission = torch.cat((tr, tg, tb), dim=1)
         else:
@@ -237,6 +284,9 @@ class PI_ColorUNetV2(nn.Module):
         j_phys = torch.clamp((xp - backscatter) / torch.clamp(transmission, min=0.12) + 0.20 * torch.tanh(self.residual_head(d1)), 0.0, 1.0)
         if self.use_residual_gate:
             alpha = 0.05 + 0.95 * torch.sigmoid(self.alpha_head(torch.cat((d1, xp, j_phys, dark_cue), dim=1)))
+            if gate_r is not None:
+                alpha_r = torch.clamp(alpha[:, 0:1] * gate_r, min=0.05)
+                alpha = torch.cat((alpha_r, alpha[:, 1:]), dim=1)
             out = torch.clamp(alpha * j_phys + (1.0 - alpha) * xp, 0.0, 1.0)
         else:
             alpha = torch.ones_like(j_phys)
@@ -263,7 +313,10 @@ class SegFormerTaskFeedbackLoss(nn.Module):
 
     def __init__(self, num_stages: int = 3, weights: Tuple[float, ...] = (0.5, 0.3, 0.2)):
         super().__init__()
-        seg = SegformerModel.from_pretrained("nvidia/mit-b0", local_files_only=True)
+        try:
+            seg = SegformerModel.from_pretrained("nvidia/mit-b0", local_files_only=True)
+        except OSError:
+            seg = SegformerModel.from_pretrained("nvidia/mit-b0")
         # Keep only first num_stages hierarchical ViT blocks (0, 1, 2) for fast multi-scale feedback
         self.stages = nn.ModuleList(list(seg.stages[:num_stages]))
         self.stages.eval()

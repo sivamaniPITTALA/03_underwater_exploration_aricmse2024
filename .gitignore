@@ -20,10 +20,13 @@ underwater_enhancement_reproducibility.ipynb
 
 # Large datasets, raw archives, checkpoints, and scratch dirs
 data/
+!data/oceanic_rov/
 data.zip
+underwater_benchmark_results.csv
 *.pt
 *.pth
 *.onnx
+*.engine
 *.safetensors
 experiments_train/
 results/checkpoints/
