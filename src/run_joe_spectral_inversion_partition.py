@@ -104,6 +104,10 @@ def run_partition_audit(device: torch.device) -> None:
                         }
                     )
 
+    if not rows:
+        print("Skipping spectral inversion partition: missing V1_Scalar / V2_Full checkpoints or datasets.")
+        return
+
     df = pd.DataFrame(rows)
     df.to_csv("results/joe_spectral_inversion_partition.csv", index=False)
 

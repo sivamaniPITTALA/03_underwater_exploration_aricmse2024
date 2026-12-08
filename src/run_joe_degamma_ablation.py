@@ -112,12 +112,23 @@ def main() -> None:
         ("UIEB", "UIEB_PIv2_V2_Full_TaskGated_best.pt"),
         ("EUVP_Dark", "EUVP_Dark_PIv2_V2_Full_TaskGated_best.pt"),
     ]:
-        ckpt_p = Path("results/checkpoints") / ckpt_name
-        if not ckpt_p.is_file() or not (Path("data") / ds).is_dir():
+        candidates = [
+            Path("results/checkpoints") / ckpt_name,
+            Path("results/checkpoints_gpu") / f"pi_colorunet_v2_256_converged_{ds}.pth",
+            Path("/content/drive/MyDrive/underwater_data/checkpoints_gpu") / f"pi_colorunet_v2_256_converged_{ds}.pth",
+            Path("/content/drive/MyDrive/underwater_data/checkpoints_gpu") / f"{ds}_PI_ColorUNetV2_w24_200ep_best.pt",
+        ]
+        ckpt_p = next((p for p in candidates if p.is_file()), None)
+        if ckpt_p is None or not (Path("data") / ds).is_dir():
             print(f"Skipping {ds}: missing checkpoint or dataset folder")
             continue
-        print(f"Running de-gamma ablation on {ds} ({device})...")
+        print(f"Running de-gamma ablation on {ds} ({device}, ckpt={ckpt_p})...")
         all_rows.extend(evaluate_dataset(ds, ckpt_p, device, max_images=args.max_images))
+
+    if not all_rows:
+        print("No datasets evaluated (missing checkpoints or data/); analytical bounds only.")
+        print(json.dumps({"analytical_bounds": bounds, "datasets": {}}, indent=2))
+        return
 
     df = pd.DataFrame(all_rows)
     out_csv = Path("results/joe_degamma_ablation.csv")

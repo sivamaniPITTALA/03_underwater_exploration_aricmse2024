@@ -307,9 +307,12 @@ def main() -> None:
         best_sd = torch.load(ckpt, map_location="cpu", weights_only=True)["model_state_dict"]
         mdl.load_state_dict(best_sd)
         if name.startswith("PI_ColorUNetV2"):
+            ds_conv_path = args.save_dir / f"pi_colorunet_v2_256_converged_{args.dataset}.pth"
             conv_path = args.save_dir / "pi_colorunet_v2_256_converged.pth"
-            torch.save({"model": best_sd, "dataset": args.dataset, "epochs": args.epochs, "width": args.width}, conv_path)
-            print(f"Saved canonical converged weights -> {conv_path}")
+            payload = {"model": best_sd, "dataset": args.dataset, "epochs": args.epochs, "width": args.width}
+            torch.save(payload, ds_conv_path)
+            torch.save(payload, conv_path)
+            print(f"Saved canonical converged weights -> {ds_conv_path} & {conv_path}")
         evaluate_gpu_test_with_ci(mdl, args.dataset, args.save_dir, name, device)
 
 
