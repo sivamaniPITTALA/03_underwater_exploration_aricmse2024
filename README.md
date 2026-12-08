@@ -2,7 +2,8 @@
 
 **Author:** Sivamani Pittala  
 **Affiliation:** M.Tech Student in Computer Science, University of Hyderabad, Hyderabad, India  
-**Email:** sivamanipittala@gmail.com | **ORCID:** [0009-0005-8431-8183](https://orcid.org/0009-0005-8431-8183)
+**Email:** sivamanipittala@gmail.com | **ORCID:** [0009-0005-8431-8183](https://orcid.org/0009-0005-8431-8183)  
+**Repository:** [github.com/sivamaniPITTALA/03_underwater_exploration_aricmse2024](https://github.com/sivamaniPITTALA/03_underwater_exploration_aricmse2024)
 
 ---
 
