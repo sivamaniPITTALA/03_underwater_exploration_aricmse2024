@@ -55,7 +55,7 @@ def _latex_expr_to_html(expr: str) -> str:
         (r"\ll", "&ll;"), (r"\gg", "&gg;"), (r"\approx", "&approx;"),
         (r"\in", "&isin;"), (r"\to", "&rarr;"), (r"\rightarrow", "&rarr;"), (r"\leftarrow", "&larr;"),
         (r"\infty", "&infin;"), (r"\sum", "&Sigma;"), (r"\mathbb{I}", "I"),
-        (r"\mathbb{R}", "&#8477;"), (r"\mathbb{E}", "E"),
+        (r"\mathbb{R}", "&#8477;"), (r"\mathbb{E}", "<b>E</b>"),
         (r"\mathcal{L}", "&#8466;"), (r"\mathcal{R}", "<i>R</i>"), (r"\mathcal{W}", "<i>W</i>"),
         (r"\Delta", "&Delta;"), (r"\Phi", "&Phi;"), (r"\Sigma", "&Sigma;"),
         (r"\alpha", "&alpha;"), (r"\beta", "&beta;"), (r"\gamma", "&gamma;"), (r"\kappa", "&kappa;"),
@@ -70,7 +70,7 @@ def _latex_expr_to_html(expr: str) -> str:
         (r"\mathcal{O}", "<i>O</i>"), (r"\sin", "##RM##sin##/RM##"), (r"\exp", "##RM##exp##/RM##"),
         (r"\circ", "&deg;"), (r"\Big[", "["), (r"\Big]", "]"), (r"\Big(", "("), (r"\Big)", ")"),
         (r"\equiv", "&equiv;"), (r"\implies", "&rArr;"), (r"\propto", "&prop;"),
-        (r"\;", " "), (r"\top", "<sup>T</sup>"),
+        (r"\;", " "), (r"^\top", "<sup>T</sup>"), (r"^{\top}", "<sup>T</sup>"), (r"\top", "<sup>T</sup>"),
         (r"\partial", "&part;"), (r"\left\langle", "&lang;"), (r"\right\rangle", "&rang;"),
         (r"\langle", "&lang;"), (r"\rangle", "&rang;"),
         (r"\ln", "##RM##ln##/RM##"), (r"\forall", "&forall;"), (r"\text{Var}", "##RM##Var##/RM##"),
@@ -350,11 +350,11 @@ def main() -> None:
     letter-spacing: 0;
   }}
   .math-bar {{
-    display: inline-block;
-    border-top: 0.55pt solid currentColor;
-    line-height: 0.92;
-    padding-top: 0.45pt;
-    margin-top: 0.35pt;
+    text-decoration: overline;
+    text-decoration-thickness: 0.55pt;
+  }}
+  .math-inline {{
+    font-family: "Times New Roman", "Cambria Math", "DejaVu Sans", serif;
   }}
   hr {{
     display: none;
@@ -419,7 +419,7 @@ def main() -> None:
     font-variant-numeric: tabular-nums;
   }}
   th, td {{
-    padding: 1.8pt 1.8pt;
+    padding: 2.3pt 2.0pt;
     border: none;
   }}
   td:not(:first-child) {{

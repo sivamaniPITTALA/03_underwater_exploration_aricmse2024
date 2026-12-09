@@ -432,23 +432,23 @@ def make_fig5_architecture(out_path: Path) -> None:
     ax.axis("off")
     ax.set_title("(a) End-to-End PI-ColorUNet v2 Architecture (341,484 params, 4.473 GMACs @ 256×256)", fontweight="bold", fontsize=11.4, pad=7)
 
-    _draw_box(ax, 0.008, 0.48, 0.088, 0.22, "Raw Input x", "[0,1]^(3×H×W)", fc="#f1f5f9", ec="#475569", fs=9.1)
-    _draw_box(ax, 0.120, 0.48, 0.116, 0.22, "Encoder\nEnc1→Enc2", "w=24 → 2w=48", fc="#dbeafe", ec="#2563eb", fs=8.9)
+    _draw_box(ax, 0.008, 0.48, 0.088, 0.22, "Raw Input x", r"$[0,1]^{3\times H\times W}$", fc="#f1f5f9", ec="#475569", fs=9.1)
+    _draw_box(ax, 0.120, 0.48, 0.116, 0.22, "Encoder\nEnc1→Enc2", r"$w=24 \rightarrow 2w=48$", fc="#dbeafe", ec="#2563eb", fs=8.9)
     _draw_box(ax, 0.256, 0.48, 0.156, 0.22, "2D Haar DWT\nBottleneck (4w = 96)", "LL Conv+SE &\nHF Wiener–Stein", fc="#dcfce7", ec="#15803d", fs=8.8)
-    _draw_box(ax, 0.432, 0.48, 0.118, 0.22, "Decoder\nDec2→Dec1", "U-Net Skips\nF_dec ∈ R^(w×H×W)", fc="#dbeafe", ec="#2563eb", fs=8.8)
+    _draw_box(ax, 0.432, 0.48, 0.118, 0.22, "Decoder\nDec2→Dec1", "U-Net Skips\n" + r"$F_{\mathrm{dec}}\in\mathbb{R}^{w\times H\times W}$", fc="#dbeafe", ec="#2563eb", fs=8.8)
 
     # Dual physical heads + Dark cue extractor (routed cleanly)
-    _draw_box(ax, 0.580, 0.72, 0.165, 0.21, "Spectral Dispersion", "T_G∈[0.15,1], γ_R>1\nT_R=T_G^γR, T_B=T_G^γB", fc="#fef3c7", ec="#d97706", fs=8.7)
-    _draw_box(ax, 0.580, 0.45, 0.165, 0.21, "Dark-Channel\nCross-Attn", "F_dec(Q) × D(x)(K,V)\n→ B_c(x) ∈ [0,1]^3", fc="#fee2e2", ec="#dc2626", fs=8.7)
-    _draw_box(ax, 0.580, 0.16, 0.165, 0.22, "Dark Cue Extractor", "Min7(min_c), Min7(RGB)\nMax−Min Span (5 ch)", fc="#f8fafc", ec="#64748b", fs=8.5)
+    _draw_box(ax, 0.580, 0.72, 0.168, 0.21, "Spectral Dispersion", r"$T_G\in[0.15,1],\;\gamma_R>1$" + "\n" + r"$T_R=T_G^{\gamma_R},\; T_B=T_G^{\gamma_B}$", fc="#fef3c7", ec="#d97706", fs=8.8)
+    _draw_box(ax, 0.580, 0.45, 0.168, 0.21, "Dark-Channel\nCross-Attn", r"$F_{\mathrm{dec}}(Q)\times D(x)(K,V)$" + "\n" + r"$\rightarrow B_c(x)\in[0,1]^3$", fc="#fee2e2", ec="#dc2626", fs=8.8)
+    _draw_box(ax, 0.580, 0.16, 0.168, 0.22, "Dark Cue Extractor", r"$\mathrm{Min}_7(\mathrm{min}_c),\;\mathrm{Min}_7(\mathrm{RGB})$" + "\nMax−Min Span (5 ch)", fc="#f8fafc", ec="#64748b", fs=8.6)
 
     # Inverse physics & alpha blending
-    _draw_box(ax, 0.775, 0.57, 0.102, 0.24, "Physical\nInverse", "J_phys =\n(x−B_c)/T+Δ", fc="#ffedd5", ec="#ea580c", fs=8.7)
-    _draw_box(ax, 0.775, 0.22, 0.102, 0.24, "Confidence\nGate α(x)", "[0.05, 1.0]^3\ny=αJ_phys+(1−α)x", fc="#f3e8ff", ec="#7c3aed", fs=8.5)
-    _draw_box(ax, 0.905, 0.40, 0.086, 0.24, "Output\ny(x)", "Task-Safe\n[0,1]^3", fc="#ecfdf5", ec="#059669", fs=9.0)
+    _draw_box(ax, 0.775, 0.57, 0.104, 0.24, "Physical\nInverse", r"$J_{\mathrm{phys}} =$" + "\n" + r"$(x-B_c)/T + \Delta$", fc="#ffedd5", ec="#ea580c", fs=8.8)
+    _draw_box(ax, 0.775, 0.22, 0.104, 0.24, r"Confidence" + "\n" + r"Gate $\alpha(x)$", r"$[0.05, 1.0]^3$" + "\n" + r"$y=\alpha J_{\mathrm{phys}}+(1-\alpha)x$", fc="#f3e8ff", ec="#7c3aed", fs=8.6)
+    _draw_box(ax, 0.905, 0.40, 0.086, 0.24, "Output\ny(x)", "Task-Safe\n" + r"$[0,1]^3$", fc="#ecfdf5", ec="#059669", fs=9.0)
 
     # Frozen training-only SegFormer feedback row (clear to left of Dark Cue)
-    _draw_box(ax, 0.195, 0.06, 0.340, 0.21, "Frozen ImageNet SegFormer-B0 (Training Only)", "Stages 0–2 ψ_l(y) vs. ψ_l(y_gt), λ=(0.5, 0.3, 0.2), zero SUIM labels", fc="#faf5ff", ec="#9333ea", fs=8.7)
+    _draw_box(ax, 0.195, 0.06, 0.340, 0.21, "Frozen ImageNet SegFormer-B0 (Training Only)", r"Stages 0–2 $\psi_l(y)$ vs. $\psi_l(y_{\mathrm{gt}}),\;\lambda=(0.5, 0.3, 0.2)$, zero SUIM labels", fc="#faf5ff", ec="#9333ea", fs=8.7)
 
     _draw_arrow(ax, 0.098, 0.59, 0.118, 0.59)
     _draw_arrow(ax, 0.238, 0.59, 0.258, 0.59)
@@ -486,12 +486,12 @@ def make_fig5_architecture(out_path: Path) -> None:
     _draw_arrow(ax2, 0.345, 0.28, 0.370, 0.46, color="#0d9488")
 
     ax2.add_patch(FancyBboxPatch((0.515, 0.05), 0.477, 0.89, boxstyle="round,pad=0.008,rounding_size=0.02", facecolor="#fef2f2", edgecolor="#dc2626", linewidth=1.25, linestyle="--", zorder=1))
-    ax2.text(0.753, 0.89, "DarkChannelCrossAttention (Unconstrained B_c ∈ [0,1]^3, d_a=24)", ha="center", fontsize=9.8, fontweight="bold", color="#991b1b")
+    ax2.text(0.753, 0.89, r"DarkChannelCrossAttention (Unconstrained $B_c\in[0,1]^3,\;d_a=24$)", ha="center", fontsize=9.8, fontweight="bold", color="#991b1b")
 
-    _draw_box(ax2, 0.528, 0.54, 0.145, 0.25, "Query Proj W_Q", "F_dec → Pool ≤32×32\nQ ∈ R^(B×N×d_a)", fc="#ffffff", ec="#2563eb", fs=8.7)
-    _draw_box(ax2, 0.528, 0.14, 0.145, 0.27, "Pool ≤32×32 + K,V", "D(x) ∈ R^(5×H×W)\nK, V ∈ R^(B×N×d_a)", fc="#ffffff", ec="#dc2626", fs=8.6)
-    _draw_box(ax2, 0.708, 0.34, 0.142, 0.30, "Cross-Attention\nMap", "softmax(Q·Kᵀ/√d_a)·V\n→ Bilinear Upsample", fc="#fee2e2", ec="#b91c1c", fs=8.6)
-    _draw_box(ax2, 0.880, 0.34, 0.102, 0.30, "Backscatter\nB_c(x)", "σ(Conv(F_dec\n+ Ctx)) ∈[0,1]^3", fc="#ffedd5", ec="#ea580c", fs=8.5)
+    _draw_box(ax2, 0.528, 0.54, 0.145, 0.25, r"Query Proj $W_Q$", r"$F_{\mathrm{dec}}\rightarrow\mathrm{Pool}\leq 32\times 32$" + "\n" + r"$Q\in\mathbb{R}^{B\times N\times d_a}$", fc="#ffffff", ec="#2563eb", fs=8.7)
+    _draw_box(ax2, 0.528, 0.14, 0.145, 0.27, r"$\mathrm{Pool}\leq 32\times 32 + K,V$", r"$D(x)\in\mathbb{R}^{5\times H\times W}$" + "\n" + r"$K,V\in\mathbb{R}^{B\times N\times d_a}$", fc="#ffffff", ec="#dc2626", fs=8.6)
+    _draw_box(ax2, 0.708, 0.34, 0.142, 0.30, "Cross-Attention\nMap", r"$\mathrm{softmax}(Q K^\top/\sqrt{d_a})V$" + "\n→ Bilinear Upsample", fc="#fee2e2", ec="#b91c1c", fs=8.6)
+    _draw_box(ax2, 0.880, 0.34, 0.102, 0.30, r"Backscatter" + "\n" + r"$B_c(x)$", r"$\sigma(\mathrm{Conv}(F_{\mathrm{dec}}$" + "\n" + r"$+ \mathrm{Ctx}))\in[0,1]^3$", fc="#ffedd5", ec="#ea580c", fs=8.6)
     _draw_arrow(ax2, 0.675, 0.66, 0.706, 0.54, color="#2563eb")
     _draw_arrow(ax2, 0.675, 0.28, 0.706, 0.44, color="#dc2626")
     _draw_arrow(ax2, 0.852, 0.49, 0.878, 0.49, color="#b91c1c")
@@ -570,13 +570,13 @@ def make_fig8_robotics_pipeline(out_path: Path) -> None:
         pad=8,
     )
 
-    _draw_box(ax, 0.012, 0.37, 0.145, 0.28, "Subsea Camera Driver", "ROS 2 sensor_msgs/Image\nNormalized sRGB x ∈ [0,1]^3", fc="#f1f5f9", ec="#475569", fs=9.2)
-    _draw_box(ax, 0.185, 0.37, 0.175, 0.28, "10-Feature Sea-Thru\nPhysical Pre-Gate", "κ=βR/βG, B_∞, T̄_7×7\nROC-AUC ≤ 0.8913 (CPU < 2ms)", fc="#fef3c7", ec="#d97706", fs=9.2)
+    _draw_box(ax, 0.012, 0.37, 0.145, 0.28, "Subsea Camera Driver", "ROS 2 sensor_msgs/Image\nNormalized sRGB " + r"$x\in[0,1]^3$", fc="#f1f5f9", ec="#475569", fs=9.2)
+    _draw_box(ax, 0.185, 0.37, 0.175, 0.28, "10-Feature Sea-Thru\nPhysical Pre-Gate", r"$\kappa=\beta_R/\beta_G,\; B_\infty,\; \bar{T}_{7\times 7}$" + "\n" + r"$\mathrm{ROC\text{-}AUC}\leq 0.8913$ ($\mathrm{CPU} < 2\,\mathrm{ms}$)", fc="#fef3c7", ec="#d97706", fs=9.2)
     _draw_box(ax, 0.388, 0.67, 0.185, 0.22, "Bypass Branch (ΔPSNR < 0)", "Near-field / High-clarity\nZero compute & telemetry waste", fc="#e2e8f0", ec="#64748b", fs=9.0)
-    _draw_box(ax, 0.388, 0.14, 0.215, 0.38, "PI-ColorUNet v2 Engine\n(CUDA FP16 / Edge Co-Proc.)", "341k params · 4.473 GMACs\n• T4: 180 fps @ 256² (40.8 MB)\n• κ < 1.0 gate · Haar Wiener–Stein", fc="#dbeafe", ec="#2563eb", fs=8.8)
-    _draw_box(ax, 0.635, 0.37, 0.135, 0.28, "Task-Safe Mux", "Confidence α(x)\ny_out ∈ [0,1]^3", fc="#dcfce7", ec="#15803d", fs=9.2)
-    _draw_box(ax, 0.800, 0.57, 0.188, 0.28, "Semantic Scene Parser", "SegFormer-B0 / DeepLabV3\n8-class SUIM + Boundary IoU", fc="#ede9fe", ec="#6d28d9", fs=9.0)
-    _draw_box(ax, 0.794, 0.13, 0.194, 0.30, "AUV / ROV Autonomy Bus", "MOOS-IvP & VIO-SLAM Keypoints\nTether Telemetry Compression", fc="#fee2e2", ec="#b91c1c", fs=9.1)
+    _draw_box(ax, 0.388, 0.14, 0.215, 0.38, "PI-ColorUNet v2 Engine\n(CUDA FP16 / Edge Co-Proc.)", "341k params · 4.473 GMACs\n• T4: 180 fps @ " + r"$256^2$ (40.8 MB)" + "\n• " + r"$\kappa < 1.0$" + " gate · Haar Wiener–Stein", fc="#dbeafe", ec="#2563eb", fs=8.8)
+    _draw_box(ax, 0.635, 0.37, 0.135, 0.28, "Task-Safe Mux", r"Confidence $\alpha(x)$" + "\n" + r"$y_{\mathrm{out}}\in[0,1]^3$", fc="#dcfce7", ec="#15803d", fs=9.2)
+    _draw_box(ax, 0.794, 0.57, 0.194, 0.28, "Semantic Scene Parser", "SegFormer-B0 / DeepLabV3\n8-class SUIM + Boundary IoU", fc="#ede9fe", ec="#6d28d9", fs=9.0)
+    _draw_box(ax, 0.794, 0.13, 0.194, 0.30, "AUV / ROV Autonomy Bus", "MOOS-IvP  |  VIO-SLAM\nTether Telemetry Compression", fc="#fee2e2", ec="#b91c1c", fs=9.3)
 
     _draw_arrow(ax, 0.157, 0.51, 0.185, 0.51)
     _draw_arrow(ax, 0.360, 0.58, 0.388, 0.78, color="#64748b")
