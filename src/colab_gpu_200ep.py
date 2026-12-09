@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 from pathlib import Path
 
@@ -117,6 +118,18 @@ def evaluate_gpu_test_with_ci(
     return res
 
 
+def _find_latest_periodic_checkpoint(save_dir: Path, dataset: str, name: str) -> tuple[Path | None, int]:
+    """Return the highest-epoch periodic checkpoint in save_dir matching this dataset/model."""
+    pattern = f"{dataset}_epoch_*.pth" if name.startswith("PI_ColorUNetV2") else f"{dataset}_{name}_epoch_*.pth"
+    best_ep, best_path = 0, None
+    for cand in save_dir.glob(pattern):
+        m = re.search(r"_epoch_(\d+)\.pth$", cand.name)
+        if m and int(m.group(1)) > best_ep:
+            best_ep = int(m.group(1))
+            best_path = cand
+    return best_path, best_ep
+
+
 def train_gpu_enhancer(
     model: nn.Module,
     name: str,
@@ -131,6 +144,8 @@ def train_gpu_enhancer(
     lambda_task: float = 0.0,
     save_dir: Path = Path("results/checkpoints_gpu"),
     save_freq: int = 10,
+    resume_from: Path | None = None,
+    auto_resume: bool = True,
 ) -> Path:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     set_global_seed(seed)
@@ -161,8 +176,37 @@ def train_gpu_enhancer(
     save_dir.mkdir(parents=True, exist_ok=True)
     ckpt_path = save_dir / f"{dataset}_{name}_{epochs}ep_best.pt"
     best_val = float("inf")
+    start_epoch = 1
 
-    for epoch in range(1, epochs + 1):
+    resume_ckpt = resume_from if (resume_from is not None and resume_from.is_file()) else None
+    if resume_ckpt is None and auto_resume:
+        resume_ckpt, _ = _find_latest_periodic_checkpoint(save_dir, dataset, name)
+
+    if resume_ckpt is not None and resume_ckpt.is_file():
+        ck = torch.load(resume_ckpt, map_location=device, weights_only=True)
+        model.load_state_dict(ck["model_state_dict"])
+        if "optimizer_state_dict" in ck:
+            optimizer.load_state_dict(ck["optimizer_state_dict"])
+        resumed_epoch = int(ck.get("epoch", 0))
+        if "scheduler_state_dict" in ck:
+            scheduler.load_state_dict(ck["scheduler_state_dict"])
+        else:
+            for _ in range(resumed_epoch):
+                scheduler.step()
+        if "scaler_state_dict" in ck and device.type == "cuda":
+            scaler.load_state_dict(ck["scaler_state_dict"])
+        if "best_val" in ck:
+            best_val = float(ck["best_val"])
+        elif ckpt_path.is_file():
+            best_meta = torch.load(ckpt_path, map_location="cpu", weights_only=True)
+            best_val = float(best_meta.get("best_val", best_val))
+        start_epoch = resumed_epoch + 1
+        print(
+            f"[{dataset}:{name}] Resumed from {resume_ckpt.name} "
+            f"(epoch {resumed_epoch} -> {min(start_epoch, epochs)}/{epochs}, best_val={best_val:.5f})"
+        )
+
+    for epoch in range(start_epoch, epochs + 1):
         model.train()
         for x, y in train_loader:
             x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
@@ -200,12 +244,15 @@ def train_gpu_enhancer(
                     "model_state_dict": model.state_dict(),
                     "optimizer_state_dict": optimizer.state_dict(),
                     "scheduler_state_dict": scheduler.state_dict(),
+                    "scaler_state_dict": scaler.state_dict(),
                     "best_val": best_val,
                 },
                 save_dir / tag,
             )
         if epoch % 10 == 0 or epoch == epochs:
             print(f"[{dataset}:{name}] epoch {epoch:03d}/{epochs} | val={val_avg:.5f} | best={best_val:.5f}")
+    if not ckpt_path.is_file() and resume_ckpt is not None and resume_ckpt.is_file():
+        return resume_ckpt
     return ckpt_path
 
 
@@ -285,6 +332,8 @@ def main() -> None:
     parser.add_argument("--piv2-only", action="store_true", help="Train and evaluate only PI-ColorUNet v2")
     parser.add_argument("--save-dir", type=Path, default=Path("results/checkpoints_gpu"))
     parser.add_argument("--save-freq", type=int, default=10, help="Save intermediate checkpoint every N epochs (0 disables)")
+    parser.add_argument("--resume", type=Path, default=None, help="Explicit checkpoint path to resume from (default: auto-detect latest epoch in --save-dir)")
+    parser.add_argument("--no-auto-resume", action="store_true", help="Disable automatic resumption from existing periodic checkpoints")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -318,6 +367,8 @@ def main() -> None:
             lambda_task=args.lambda_task if use_task else 0.0,
             save_dir=args.save_dir,
             save_freq=args.save_freq,
+            resume_from=args.resume,
+            auto_resume=not args.no_auto_resume,
         )
         best_sd = torch.load(ckpt, map_location="cpu", weights_only=True)["model_state_dict"]
         mdl.load_state_dict(best_sd)
