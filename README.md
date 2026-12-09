@@ -9,7 +9,7 @@
 
 ## Overview
 
-This repository provides the full reproducible codebase, physical proxy evaluators, psychometric audit scripts, segmentation evaluation harnesses, vector figures, Google Colab GPU notebook, and camera-ready manuscript ([PAPER_MANUSCRIPT.md](PAPER_MANUSCRIPT.md) / [PAPER_MANUSCRIPT.pdf](PAPER_MANUSCRIPT.pdf)) for our IEEE *Journal of Oceanic Engineering*-formatted investigation into physics-informed underwater image enhancement and downstream marine autonomy.
+This repository provides the full reproducible codebase, physical proxy evaluators, psychometric audit scripts, segmentation evaluation harnesses, vector figures, Colab GPU results (`results/colab_gpu/`), and Google Colab GPU notebook for our IEEE *Journal of Oceanic Engineering*-formatted investigation into physics-informed underwater image enhancement and downstream marine autonomy. *(Per repository configuration, the full manuscript draft is maintained locally outside public Git tracking.)*
 
 ### Key Scientific & Engineering Contributions
 
@@ -30,10 +30,8 @@ This repository provides the full reproducible codebase, physical proxy evaluato
 
 ```text
 .
-├── PAPER_MANUSCRIPT.md                # Full IEEE JOE-style manuscript source
-├── PAPER_MANUSCRIPT.pdf               # Vector-embedded compiled camera-ready PDF
-├── colab_gpu_experiments.ipynb        # Self-contained Google Colab GPU scaling, RGBD, & TensorRT notebook
-├── results/                           # Verified benchmark CSVs, JSON summaries, and vector figures (.pdf/.eps/.png/.svg)
+├── colab_gpu_experiments.ipynb        # Self-contained Google Colab GPU scaling, 5-dataset validation, & ONNX notebook
+├── results/                           # Verified benchmark CSVs, JSON summaries (incl. colab_gpu/), and vector figures
 │   ├── fig1_sota_restoration_regimes.*
 │   ├── fig2_physical_classifier_and_iqa.*
 │   ├── fig3_suim_cnn_vit_2x2.*

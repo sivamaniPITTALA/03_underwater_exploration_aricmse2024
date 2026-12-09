@@ -27,6 +27,24 @@ def _save_multi_format(fig: plt.Figure, out_path: Path) -> None:
 
 
 def make_fig1(uieb: dict, euvp: dict, uieb_pi: dict, euvp_pi: dict, out_path: Path) -> None:
+    bundle_p = Path("results/colab_gpu/COLAB_RESULTS_BUNDLE.json")
+    aux_p = Path("results/colab_gpu200_aux_stats.json")
+    pi_u_psnr = uieb_pi["V2_Full_TaskGated"]["psnr_db"]
+    pi_e_psnr = euvp_pi["V2_Full_TaskGated"]["psnr_db"]
+    pi_u_grad = uieb_pi["V2_Full_TaskGated"]["grad_corr"]
+    pi_e_grad = euvp_pi["V2_Full_TaskGated"]["grad_corr"]
+    pi_lbl = "PI-UNet v2 (Ours)"
+    if bundle_p.is_file() and aux_p.is_file():
+        bundle = json.loads(bundle_p.read_text(encoding="utf-8"))
+        aux = json.loads(aux_p.read_text(encoding="utf-8"))
+        g = bundle.get("gpu_200ep_ci95", {})
+        if "UIEB_PI_ColorUNetV2_w24_test_ci95" in g and "EUVP_Dark_PI_ColorUNetV2_w24_test_ci95" in g:
+            pi_u_psnr = g["UIEB_PI_ColorUNetV2_w24_test_ci95"]["psnr_mean"]
+            pi_e_psnr = g["EUVP_Dark_PI_ColorUNetV2_w24_test_ci95"]["psnr_mean"]
+            pi_u_grad = aux["UIEB"]["grad_corr_mean"]
+            pi_e_grad = aux["EUVP_Dark"]["grad_corr_mean"]
+            pi_lbl = "PI-UNet v2 (200ep GPU)"
+
     methods = [
         ("raw_identity", "Raw Identity", False),
         ("contrast_stretch", "Contrast Stretch", False),
@@ -36,18 +54,18 @@ def make_fig1(uieb: dict, euvp: dict, uieb_pi: dict, euvp_pi: dict, out_path: Pa
         ("FUnIEGAN_Pretrained", "FUnIE-GAN (RAL 20)", False),
         ("PUIENet_ECCV22", "PUIE-Net (ECCV 22)", False),
         ("UShapeTransformer_TIP23", "U-Shape Trans.", False),
-        ("V2_Full_TaskGated", "PI-UNet v2 (Ours)", True),
+        ("V2_Full_TaskGated", pi_lbl, True),
         ("DM_Underwater_Diff", "DM_Water (*)", False),
     ]
     labels = [l for _, l, _ in methods]
-    u_psnr = [uieb_pi[k]["psnr_db"] if is_pi else uieb[k]["psnr_db"] for k, _, is_pi in methods]
+    u_psnr = [pi_u_psnr if is_pi else uieb[k]["psnr_db"] for k, _, is_pi in methods]
     e_psnr = [
-        (euvp_pi[k]["psnr_db"] if k in euvp_pi else 0.0) if is_pi else (euvp[k]["psnr_db"] if k in euvp else 0.0)
+        pi_e_psnr if is_pi else (euvp[k]["psnr_db"] if k in euvp else 0.0)
         for k, _, is_pi in methods
     ]
-    u_grad = [uieb_pi[k]["grad_corr"] if is_pi else uieb[k]["grad_corr"] for k, _, is_pi in methods]
+    u_grad = [pi_u_grad if is_pi else uieb[k]["grad_corr"] for k, _, is_pi in methods]
     e_grad = [
-        (euvp_pi[k]["grad_corr"] if k in euvp_pi else 0.0) if is_pi else (euvp[k]["grad_corr"] if k in euvp else 0.0)
+        pi_e_grad if is_pi else (euvp[k]["grad_corr"] if k in euvp else 0.0)
         for k, _, is_pi in methods
     ]
 
@@ -555,7 +573,7 @@ def make_fig8_robotics_pipeline(out_path: Path) -> None:
     _draw_box(ax, 0.012, 0.37, 0.145, 0.28, "Subsea Camera Driver", "ROS 2 sensor_msgs/Image\nNormalized sRGB x ∈ [0,1]^3", fc="#f1f5f9", ec="#475569", fs=9.2)
     _draw_box(ax, 0.185, 0.37, 0.175, 0.28, "10-Feature Sea-Thru\nPhysical Pre-Gate", "κ=βR/βG, B_∞, T̄_7×7\nROC-AUC ≤ 0.8913 (CPU < 2ms)", fc="#fef3c7", ec="#d97706", fs=9.2)
     _draw_box(ax, 0.388, 0.67, 0.185, 0.22, "Bypass Branch (ΔPSNR < 0)", "Near-field / High-clarity\nZero compute & telemetry waste", fc="#e2e8f0", ec="#64748b", fs=9.0)
-    _draw_box(ax, 0.388, 0.14, 0.215, 0.38, "PI-ColorUNet v2 Engine\n(TensorRT FP16 / Orin)", "341k params · 4.473 GMACs\n• κ < 1.0: Soft α_R & γ_R gate\n• Haar Wiener–Stein + CrossAttn", fc="#dbeafe", ec="#2563eb", fs=9.0)
+    _draw_box(ax, 0.388, 0.14, 0.215, 0.38, "PI-ColorUNet v2 Engine\n(CUDA FP16 / Edge Co-Proc.)", "341k params · 4.473 GMACs\n• T4: 180 fps @ 256² (40.8 MB)\n• κ < 1.0 gate · Haar Wiener–Stein", fc="#dbeafe", ec="#2563eb", fs=8.8)
     _draw_box(ax, 0.635, 0.37, 0.135, 0.28, "Task-Safe Mux", "Confidence α(x)\ny_out ∈ [0,1]^3", fc="#dcfce7", ec="#15803d", fs=9.2)
     _draw_box(ax, 0.800, 0.57, 0.188, 0.28, "Semantic Scene Parser", "SegFormer-B0 / DeepLabV3\n8-class SUIM + Boundary IoU", fc="#ede9fe", ec="#6d28d9", fs=9.0)
     _draw_box(ax, 0.800, 0.14, 0.188, 0.28, "AUV/ROV Autonomy Bus", "MOOS-IvP / VIO-SLAM Keypoints\n& Tether Telemetry Compression", fc="#fee2e2", ec="#b91c1c", fs=9.0)

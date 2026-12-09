@@ -1,0 +1,144 @@
+{
+  "device": "cuda",
+  "datasets": {
+    "UIEB": {
+      "dataset": "UIEB",
+      "tag": "PI_ColorUNetV2_w24",
+      "n": 90,
+      "psnr_mean": 22.345320890697636,
+      "psnr_ci95": 0.8990730447139512,
+      "ssim_mean": 0.8920578242151066,
+      "ssim_ci95": 0.014716693340259879,
+      "uiqm_mean": 3.2114380191433884,
+      "uiqm_ci95": 0.04495105494729268,
+      "lpips_mean": 0.16206197978721726,
+      "lpips_ci95": 0.01781201773167898,
+      "gamma_r": 1.674555778503418,
+      "gamma_b": 0.9062307476997375
+    },
+    "EUVP_Dark": {
+      "dataset": "EUVP_Dark",
+      "tag": "PI_ColorUNetV2_w24",
+      "n": 551,
+      "psnr_mean": 22.699898499987857,
+      "psnr_ci95": 0.33345065978330624,
+      "ssim_mean": 0.9101678826247102,
+      "ssim_ci95": 0.005144235408156117,
+      "uiqm_mean": 3.3100453850056653,
+      "uiqm_ci95": 0.016047651501897242,
+      "lpips_mean": 0.23131154111828214,
+      "lpips_ci95": 0.007237271634361511,
+      "gamma_r": 3.0134470462799072,
+      "gamma_b": 0.8051343560218811
+    },
+    "SUIM": {
+      "status": "ok",
+      "epochs": 20,
+      "n_test": 110,
+      "segformer_raw_to_raw": {
+        "n_test": 110,
+        "macro_miou": 0.6776346917617729,
+        "boundary_miou": 0.4309312159231301,
+        "ro_boundary_iou": 0.40916536371081824,
+        "pix_acc": 0.856045439749053
+      },
+      "segformer_raw_to_piv2_zeroshot": {
+        "n_test": 110,
+        "macro_miou": 0.6662216079390345,
+        "boundary_miou": 0.4125776170120152,
+        "ro_boundary_iou": 0.34890581820897754,
+        "pix_acc": 0.8605918190696022
+      },
+      "segformer_piv2_to_piv2_adapted": {
+        "n_test": 110,
+        "macro_miou": 0.6830746627738817,
+        "boundary_miou": 0.4333949798859059,
+        "ro_boundary_iou": 0.40597058501514544,
+        "pix_acc": 0.8695926550662879
+      },
+      "deeplab_raw_to_raw": {
+        "n_test": 110,
+        "macro_miou": 0.6246729968015878,
+        "boundary_miou": 0.3434844203399552,
+        "ro_boundary_iou": 0.3275694839292284,
+        "pix_acc": 0.8235795454545455
+      },
+      "deeplab_raw_to_piv2_zeroshot": {
+        "n_test": 110,
+        "macro_miou": 0.6079831233859709,
+        "boundary_miou": 0.33683780472090274,
+        "ro_boundary_iou": 0.33753205128205127,
+        "pix_acc": 0.8144510904947917
+      },
+      "deeplab_piv2_to_piv2_adapted": {
+        "n_test": 110,
+        "macro_miou": 0.6075078813990743,
+        "boundary_miou": 0.3497728300097155,
+        "ro_boundary_iou": 0.3759991730981257,
+        "pix_acc": 0.8183268229166667
+      }
+    },
+    "UID2021": {
+      "status": "ok",
+      "n_images": 960,
+      "uiqm_mean": 3.2341264666667198,
+      "uciqe_mean": 0.3580194906095608,
+      "alpha_mean": 0.7687320161921283,
+      "backscatter_mean": 0.16625532445808253,
+      "tr_mean": 0.5687755008538564,
+      "by_category": {
+        "B": {
+          "n": 160,
+          "uiqm_mean": 3.264291316431953,
+          "uciqe_mean": 0.37625926879416366,
+          "alpha_mean": 0.7276223797351122,
+          "backscatter_mean": 0.17810142026282846,
+          "tr_mean": 0.575048535875976
+        },
+        "BG": {
+          "n": 160,
+          "uiqm_mean": 3.2341891590550618,
+          "uciqe_mean": 0.3465087892631207,
+          "alpha_mean": 0.7119309389963746,
+          "backscatter_mean": 0.18624079106375574,
+          "tr_mean": 0.5913646437227726
+        },
+        "G": {
+          "n": 160,
+          "uiqm_mean": 3.1984945848349975,
+          "uciqe_mean": 0.3556900550950219,
+          "alpha_mean": 0.7674930758774281,
+          "backscatter_mean": 0.16821139357052745,
+          "tr_mean": 0.5685899404808878
+        },
+        "H": {
+          "n": 160,
+          "uiqm_mean": 3.265515133884238,
+          "uciqe_mean": 0.3523369125987257,
+          "alpha_mean": 0.7776872122660279,
+          "backscatter_mean": 0.1703660246450454,
+          "tr_mean": 0.5880593238398433
+        },
+        "LL": {
+          "n": 160,
+          "uiqm_mean": 3.266411411790765,
+          "uciqe_mean": 0.36223734445665867,
+          "alpha_mean": 0.8157799987122416,
+          "backscatter_mean": 0.12596844723448158,
+          "tr_mean": 0.5136176016181707
+        },
+        "T": {
+          "n": 160,
+          "uiqm_mean": 3.175857194003302,
+          "uciqe_mean": 0.35508457344967415,
+          "alpha_mean": 0.8118784915655851,
+          "backscatter_mean": 0.16864386997185649,
+          "tr_mean": 0.5759729595854879
+        }
+      }
+    },
+    "SeaThru_RGBD": {
+      "status": "skipped_no_valid_pairs"
+    }
+  }
+}

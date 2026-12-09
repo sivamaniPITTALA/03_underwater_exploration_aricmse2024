@@ -1,0 +1,9 @@
+{
+  "onnx_path": "results/onnx_trt/pi_colorunet_v2_256.onnx",
+  "width": 24,
+  "resolution": [
+    256,
+    256
+  ],
+  "onnxruntime_max_abs_diff": 4.76837158203125e-07
+}

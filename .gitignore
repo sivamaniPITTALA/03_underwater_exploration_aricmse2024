@@ -6,7 +6,9 @@ __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 
-# Local private/meta/earlier-draft workspace files (kept local only)
+# Local private/meta/earlier-draft workspace files & manuscript (kept local only)
+PAPER_MANUSCRIPT.md
+PAPER_MANUSCRIPT.pdf
 ARCHITECTURE.md
 LITERATURE.md
 MEMORY.md
@@ -21,6 +23,7 @@ underwater_enhancement_reproducibility.ipynb
 # Large datasets, raw archives, checkpoints, and scratch dirs
 data/
 !data/oceanic_rov/
+underwater_data/
 data.zip
 underwater_benchmark_results.csv
 *.pt

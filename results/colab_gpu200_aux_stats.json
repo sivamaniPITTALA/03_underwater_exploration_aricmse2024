@@ -1,0 +1,20 @@
+{
+  "UIEB": {
+    "n": 90,
+    "grad_corr_mean": 0.9312007665634155,
+    "grad_corr_ci95": 0.011551638982362222,
+    "uciqe_mean": 0.3473191798942856,
+    "alpha_mean": 0.8464140812555949,
+    "backscatter_mean": 0.233357535302639,
+    "transmission_mean": 0.6242112494177289
+  },
+  "EUVP_Dark": {
+    "n": 551,
+    "grad_corr_mean": 0.9749899296708635,
+    "grad_corr_ci95": 0.002118888496000393,
+    "uciqe_mean": 0.3097187229776907,
+    "alpha_mean": 0.964742578092807,
+    "backscatter_mean": 0.031867845294094505,
+    "transmission_mean": 0.9123732780804436
+  }
+}
