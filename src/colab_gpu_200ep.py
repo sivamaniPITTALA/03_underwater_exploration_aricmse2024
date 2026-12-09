@@ -321,11 +321,255 @@ def train_joint_enhancer_segmenter(
     return ckpt_path
 
 
+def _load_piv2_from_ckpt(ckpt_path: Path, width: int, device: torch.device) -> PI_ColorUNetV2:
+    mdl = PI_ColorUNetV2(width=width, use_spectral_physics=True, use_wavelet=True, use_residual_gate=True).to(device).eval()
+    ck = torch.load(ckpt_path, map_location=device, weights_only=True)
+    sd = ck.get("model") or ck.get("model_state_dict") or ck
+    mdl.load_state_dict(sd)
+    return mdl
+
+
+def _validate_uid2021_on_gpu(mdl: PI_ColorUNetV2, width: int, device: torch.device) -> dict:
+    """Validate converged PI-ColorUNet v2 across all 6 UID2021 water categories (no clean GT refs needed)."""
+    from underwater_suite import compute_uciqe, compute_uiqm
+
+    uid_root = Path("data/UID2021")
+    if not uid_root.is_dir():
+        return {"status": "skipped_missing_data_UID2021"}
+
+    cats = ["B", "BG", "G", "H", "LL", "T"]
+    by_cat: dict = {}
+    all_uiqm, all_uciqe, all_alpha, all_b, all_tr = [], [], [], [], []
+    with torch.inference_mode():
+        for cat in cats:
+            cdir = uid_root / cat
+            if not cdir.is_dir():
+                continue
+            imgs = sorted(
+                p for p in cdir.rglob("*")
+                if p.is_file() and not p.name.startswith("._") and p.suffix.lower() in {".png", ".jpg", ".jpeg", ".bmp"}
+            )
+            uiqms, uciqes, alphas, bs, trs = [], [], [], [], []
+            for p in imgs:
+                with Image.open(p) as im:
+                    rgb = im.convert("RGB")
+                    w0, h0 = rgb.size
+                    nh, nw = max(16, (h0 // 8) * 8), max(16, (w0 // 8) * 8)
+                    if (nw, nh) != (w0, h0):
+                        rgb = rgb.resize((nw, nh), Image.Resampling.BILINEAR)
+                    x_np = pil_to_float01(rgb)
+                xt = torch.from_numpy(x_np.transpose(2, 0, 1)).unsqueeze(0).to(device)
+                pred, aux = mdl.forward_with_aux(xt)
+                out_np = pred.squeeze(0).cpu().numpy().transpose(1, 2, 0)
+                uiqms.append(compute_uiqm(out_np)["uiqm"])
+                uciqes.append(compute_uciqe(out_np))
+                alphas.append(float(aux["alpha"].mean().item()))
+                bs.append(float(aux["backscatter"].mean().item()))
+                trs.append(float(aux["transmission"][:, 0].mean().item()))
+            if uiqms:
+                by_cat[cat] = {
+                    "n": len(uiqms),
+                    "uiqm_mean": float(np.mean(uiqms)),
+                    "uciqe_mean": float(np.mean(uciqes)),
+                    "alpha_mean": float(np.mean(alphas)),
+                    "backscatter_mean": float(np.mean(bs)),
+                    "tr_mean": float(np.mean(trs)),
+                }
+                all_uiqm.extend(uiqms)
+                all_uciqe.extend(uciqes)
+                all_alpha.extend(alphas)
+                all_b.extend(bs)
+                all_tr.extend(trs)
+    res = {
+        "status": "ok",
+        "n_images": len(all_uiqm),
+        "uiqm_mean": float(np.mean(all_uiqm)) if all_uiqm else 0.0,
+        "uciqe_mean": float(np.mean(all_uciqe)) if all_uciqe else 0.0,
+        "alpha_mean": float(np.mean(all_alpha)) if all_alpha else 0.0,
+        "backscatter_mean": float(np.mean(all_b)) if all_b else 0.0,
+        "tr_mean": float(np.mean(all_tr)) if all_tr else 0.0,
+        "by_category": by_cat,
+    }
+    print(f"[UID2021 Validated] n={res['n_images']} | UIQM={res['uiqm_mean']:.4f} | UCIQE={res['uciqe_mean']:.4f} | alpha={res['alpha_mean']:.3f}")
+    return res
+
+
+def _eval_seg_gpu(
+    seg: nn.Module,
+    arch: str,
+    pairs,
+    cw: torch.Tensor,
+    epochs: int,
+    enhancer: PI_ColorUNetV2 | None,
+    train_enhanced: bool,
+    test_enhanced: bool,
+    device: torch.device,
+) -> dict:
+    """Fast GPU SUIM train + test evaluator (8-class macro mIoU + 2%-diag Boundary IoU)."""
+    from run_rev2_suim_complete import compute_boundary_cm_and_miou, forward_logits
+
+    rng = np.random.default_rng(17)
+    train_val = discover_suim_pairs(Path("data/SUIM/train_val"))
+    idx = np.arange(len(train_val))
+    rng.shuffle(idx)
+    va_pairs = [train_val[i] for i in sorted(idx[:150])]
+    tr_pairs = [train_val[i] for i in sorted(idx[150:])]
+
+    mean_t = IMAGENET_MEAN.to(device)
+    std_t = IMAGENET_STD.to(device)
+    seg = seg.to(device)
+    tr_loader = DataLoader(SUIMPreprocessedDataset(tr_pairs, size=(256, 192)), batch_size=8, shuffle=True, drop_last=True, num_workers=2)
+    va_loader = DataLoader(SUIMPreprocessedDataset(va_pairs, size=(256, 192)), batch_size=8, shuffle=False, num_workers=2)
+    te_loader = DataLoader(SUIMPreprocessedDataset(pairs, size=(256, 192)), batch_size=1, shuffle=False, num_workers=0)
+
+    opt = torch.optim.AdamW(seg.parameters(), lr=6e-5 if arch == "segformer" else 2e-4, weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs), eta_min=1e-6)
+    ce_fn = nn.CrossEntropyLoss(weight=cw.to(device))
+    best_miou, best_sd = -1.0, None
+
+    def _prep(x_norm: torch.Tensor, apply_enh: bool) -> torch.Tensor:
+        if not apply_enh or enhancer is None:
+            return x_norm
+        with torch.no_grad():
+            x01 = torch.clamp(x_norm * std_t + mean_t, 0.0, 1.0)
+            return (enhancer(x01) - mean_t) / std_t
+
+    for _ep in range(1, epochs + 1):
+        seg.train()
+        for x_norm, y in tr_loader:
+            x_norm, y = x_norm.to(device), y.to(device)
+            opt.zero_grad(set_to_none=True)
+            logits = forward_logits(seg, arch, _prep(x_norm, train_enhanced), out_hw=(192, 256))
+            loss = 0.5 * ce_fn(logits, y) + 0.5 * soft_dice_loss(logits, y)
+            loss.backward()
+            opt.step()
+        sched.step()
+        seg.eval()
+        cm = np.zeros((8, 8), dtype=np.int64)
+        with torch.inference_mode():
+            for x_norm, y in va_loader:
+                pred = forward_logits(seg, arch, _prep(x_norm.to(device), train_enhanced), out_hw=(192, 256)).argmax(dim=1).cpu().numpy()
+                gt = y.numpy()
+                cm += np.bincount(gt.ravel() * 8 + pred.ravel(), minlength=64).reshape(8, 8)
+        miou, _ = compute_miou_from_cm(cm)
+        if miou > best_miou:
+            best_miou = miou
+            best_sd = {k: v.detach().cpu() for k, v in seg.state_dict().items()}
+
+    if best_sd is not None:
+        seg.load_state_dict({k: v.to(device) for k, v in best_sd.items()})
+    seg.eval()
+    cm = np.zeros((8, 8), dtype=np.int64)
+    bi_tot, bu_tot = np.zeros(8, dtype=np.float64), np.zeros(8, dtype=np.float64)
+    with torch.inference_mode():
+        for x_norm, y in te_loader:
+            pred = forward_logits(seg, arch, _prep(x_norm.to(device), test_enhanced), out_hw=(192, 256)).argmax(dim=1)[0].cpu().numpy()
+            gt = y[0].numpy()
+            cm += np.bincount(gt.ravel() * 8 + pred.ravel(), minlength=64).reshape(8, 8)
+            bi, bu = compute_boundary_cm_and_miou(pred, gt, 8, ratio=0.02)
+            bi_tot += bi
+            bu_tot += bu
+    macro_miou, _ = compute_miou_from_cm(cm)
+    bnd_ious = [bi_tot[c] / bu_tot[c] for c in range(8) if bu_tot[c] > 0]
+    ro_bnd = float(bi_tot[4] / bu_tot[4]) if bu_tot[4] > 0 else 0.0
+    return {
+        "n_test": len(pairs),
+        "macro_miou": float(macro_miou),
+        "boundary_miou": float(np.mean(bnd_ious)) if bnd_ious else 0.0,
+        "ro_boundary_iou": ro_bnd,
+        "pix_acc": float(np.trace(cm) / max(1, cm.sum())),
+    }
+
+
+def _validate_suim_on_gpu(mdl: PI_ColorUNetV2, epochs: int, device: torch.device) -> dict:
+    """Validate converged PI-ColorUNet v2 on SUIM TEST (n=110): Raw baseline, Zero-Shot, & Adapted ViT/CNN."""
+    from run_rev2_suim_complete import build_deeplab_suim, build_segformer_b0_suim
+
+    if not Path("data/SUIM/TEST").is_dir():
+        return {"status": "skipped_missing_data_SUIM"}
+    train_val = discover_suim_pairs(Path("data/SUIM/train_val"))
+    test_pairs = discover_suim_pairs(Path("data/SUIM/TEST"))
+    cw = compute_class_weights(train_val, 8)
+    results: dict = {"status": "ok", "epochs": epochs, "n_test": len(test_pairs)}
+    for arch, builder in [("segformer", build_segformer_b0_suim), ("deeplab", build_deeplab_suim)]:
+        raw_seg = builder(8)
+        results[f"{arch}_raw_to_raw"] = _eval_seg_gpu(raw_seg, arch, test_pairs, cw, epochs, mdl, False, False, device)
+        # Zero-shot uses the Raw-trained segmenter on enhanced images directly
+        results[f"{arch}_raw_to_piv2_zeroshot"] = _eval_seg_gpu(raw_seg, arch, test_pairs, cw, 0, mdl, False, True, device)
+        results[f"{arch}_piv2_to_piv2_adapted"] = _eval_seg_gpu(builder(8), arch, test_pairs, cw, epochs, mdl, True, True, device)
+        print(
+            f"[SUIM:{arch}] Raw={results[f'{arch}_raw_to_raw']['macro_miou']:.4f} | "
+            f"ZeroShot={results[f'{arch}_raw_to_piv2_zeroshot']['macro_miou']:.4f} | "
+            f"Adapted={results[f'{arch}_piv2_to_piv2_adapted']['macro_miou']:.4f}"
+        )
+    return results
+
+
+def validate_all_five_datasets(save_dir: Path, width: int, suim_epochs: int, device: torch.device) -> dict:
+    """Run unified validation across all 5 Colab datasets using the converged 2-dataset GPU checkpoints."""
+    summary: dict = {"device": str(device), "datasets": {}}
+
+    # 1 & 2. Paired restoration datasets (UIEB + EUVP_Dark)
+    uieb_ckpt = next(
+        (p for p in [save_dir / "pi_colorunet_v2_256_converged_UIEB.pth", save_dir / f"UIEB_PI_ColorUNetV2_w{width}_200ep_best.pt", save_dir / "pi_colorunet_v2_256_converged.pth"] if p.is_file()),
+        None,
+    )
+    euvp_ckpt = next(
+        (p for p in [save_dir / "pi_colorunet_v2_256_converged_EUVP_Dark.pth", save_dir / f"EUVP_Dark_PI_ColorUNetV2_w{width}_200ep_best.pt", save_dir / "pi_colorunet_v2_256_converged.pth"] if p.is_file()),
+        None,
+    )
+    uieb_mdl = _load_piv2_from_ckpt(uieb_ckpt, width, device) if uieb_ckpt else None
+    euvp_mdl = _load_piv2_from_ckpt(euvp_ckpt, width, device) if euvp_ckpt else None
+
+    if uieb_mdl is not None and Path("data/UIEB").is_dir():
+        summary["datasets"]["UIEB"] = evaluate_gpu_test_with_ci(uieb_mdl, "UIEB", save_dir, f"PI_ColorUNetV2_w{width}", device)
+    else:
+        summary["datasets"]["UIEB"] = {"status": "skipped_missing_ckpt_or_data"}
+
+    if euvp_mdl is not None and Path("data/EUVP_Dark").is_dir():
+        summary["datasets"]["EUVP_Dark"] = evaluate_gpu_test_with_ci(euvp_mdl, "EUVP_Dark", save_dir, f"PI_ColorUNetV2_w{width}", device)
+    else:
+        summary["datasets"]["EUVP_Dark"] = {"status": "skipped_missing_ckpt_or_data"}
+
+    # 3. Downstream 8-class semantic segmentation (SUIM)
+    ref_mdl = uieb_mdl or euvp_mdl
+    if ref_mdl is not None:
+        summary["datasets"]["SUIM"] = _validate_suim_on_gpu(ref_mdl, max(1, suim_epochs), device)
+    else:
+        summary["datasets"]["SUIM"] = {"status": "skipped_no_converged_ckpt"}
+
+    # 4. No-reference human MOS psychometric dataset (UID2021)
+    if ref_mdl is not None:
+        summary["datasets"]["UID2021"] = _validate_uid2021_on_gpu(ref_mdl, width, device)
+    else:
+        summary["datasets"]["UID2021"] = {"status": "skipped_no_converged_ckpt"}
+
+    # 5. Calibrated hydrographic RGB+Depth validation (SeaThru_RGBD)
+    if ref_mdl is not None and Path("data/SeaThru_RGBD").is_dir():
+        from run_joe_seathru_rgbd import SeaThruRGBDDataset, evaluate_rgbd_samples
+        ds_rgbd = SeaThruRGBDDataset(Path("data/SeaThru_RGBD"))
+        if len(ds_rgbd) > 0:
+            res_rgbd = evaluate_rgbd_samples(ref_mdl, [ds_rgbd[i] for i in range(len(ds_rgbd))], device)
+            summary["datasets"]["SeaThru_RGBD"] = {"status": "ok", **res_rgbd["summary"]}
+        else:
+            summary["datasets"]["SeaThru_RGBD"] = {"status": "skipped_no_valid_pairs"}
+    else:
+        summary["datasets"]["SeaThru_RGBD"] = {"status": "skipped_missing_data_SeaThru_RGBD"}
+
+    save_dir.mkdir(parents=True, exist_ok=True)
+    out_file = save_dir / "all5_datasets_validation.json"
+    out_file.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    Path("results").mkdir(exist_ok=True)
+    Path("results/all5_datasets_validation.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    print(f"[All-5 Validation Complete] Saved -> {out_file}")
+    return summary
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", choices=["EUVP_Dark", "UIEB"], default="UIEB")
     parser.add_argument("--epochs", type=int, default=200)
-    parser.add_argument("--suim-epochs", type=int, default=60)
+    parser.add_argument("--suim-epochs", type=int, default=20)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--width", type=int, default=24)
     parser.add_argument("--lambda-task", type=float, default=0.08)
@@ -334,10 +578,15 @@ def main() -> None:
     parser.add_argument("--save-freq", type=int, default=10, help="Save intermediate checkpoint every N epochs (0 disables)")
     parser.add_argument("--resume", type=Path, default=None, help="Explicit checkpoint path to resume from (default: auto-detect latest epoch in --save-dir)")
     parser.add_argument("--no-auto-resume", action="store_true", help="Disable automatic resumption from existing periodic checkpoints")
+    parser.add_argument("--validate-all5", action="store_true", help="Run cross-dataset validation across UIEB, EUVP_Dark, SUIM, UID2021, and SeaThru_RGBD")
+    parser.add_argument("--eval-only", action="store_true", help="Skip training and only run --validate-all5 on saved checkpoints")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"CUDA available: {torch.cuda.is_available()} | device count: {torch.cuda.device_count()}")
+    if args.eval_only:
+        validate_all_five_datasets(args.save_dir, args.width, args.suim_epochs, device)
+        return
     root = Path("data") / args.dataset
     tr_p = discover_pairs(root / "train" / "inputs", root / "train" / "references")
     va_p = discover_pairs(root / "val" / "inputs", root / "val" / "references")
@@ -380,6 +629,8 @@ def main() -> None:
             torch.save(payload, conv_path)
             print(f"Saved canonical converged weights -> {ds_conv_path} & {conv_path}")
         evaluate_gpu_test_with_ci(mdl, args.dataset, args.save_dir, name, device)
+    if args.validate_all5:
+        validate_all_five_datasets(args.save_dir, args.width, args.suim_epochs, device)
 
 
 if __name__ == "__main__":
