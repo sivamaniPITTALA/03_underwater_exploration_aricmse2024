@@ -289,6 +289,10 @@ def main() -> None:
     margin: 0;
     color: #000000;
   }}
+  p.author-block a {{
+    color: #0b3d91;
+    text-decoration: none;
+  }}
   .ieee-columns {{
     column-count: 2;
     column-gap: 0.22in;
@@ -299,6 +303,8 @@ def main() -> None:
     text-align: justify;
     text-indent: 1em;
     hyphens: auto;
+    orphans: 3;
+    widows: 3;
   }}
   p.ieee-abstract,
   p.ieee-keywords {{
@@ -351,9 +357,9 @@ def main() -> None:
     font-variant-ligatures: none;
   }}
   .table-float table code {{
-    font-family: "Courier New", "Liberation Mono", monospace;
-    font-size: 0.91em;
-    letter-spacing: 0;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 1.0em;
+    letter-spacing: 0.01em;
   }}
   .math-bar {{
     text-decoration: overline;
@@ -370,7 +376,7 @@ def main() -> None:
     align-items: center;
     justify-content: space-between;
     margin: 5pt 0;
-    font-size: 7.9pt;
+    font-size: 8.6pt;
     break-inside: avoid;
   }}
   .eq-math {{
@@ -387,8 +393,8 @@ def main() -> None:
     flex-direction: column;
     vertical-align: middle;
     text-align: center;
-    font-size: 7.8pt;
-    line-height: 1.05;
+    font-size: 8.4pt;
+    line-height: 1.08;
     margin: 0 1.5pt;
   }}
   .frac > span:first-child {{
@@ -420,12 +426,12 @@ def main() -> None:
     width: 100%;
     border-collapse: collapse;
     margin: 0 auto;
-    font-size: 6.4pt;
-    line-height: 1.14;
+    font-size: 6.6pt;
+    line-height: 1.15;
     font-variant-numeric: tabular-nums;
   }}
   th, td {{
-    padding: 2.3pt 2.0pt;
+    padding: 2.3pt 2.4pt;
     border: none;
   }}
   td:not(:first-child) {{
