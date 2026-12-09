@@ -130,6 +130,7 @@ def train_gpu_enhancer(
     task_loss_fn: nn.Module | None = None,
     lambda_task: float = 0.0,
     save_dir: Path = Path("results/checkpoints_gpu"),
+    save_freq: int = 10,
 ) -> Path:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     set_global_seed(seed)
@@ -191,6 +192,18 @@ def train_gpu_enhancer(
         if val_avg < best_val:
             best_val = val_avg
             torch.save({"model_state_dict": model.state_dict(), "epoch": epoch, "best_val": best_val}, ckpt_path)
+        if save_freq > 0 and epoch % save_freq == 0:
+            tag = f"{dataset}_epoch_{epoch}.pth" if name.startswith("PI_ColorUNetV2") else f"{dataset}_{name}_epoch_{epoch}.pth"
+            torch.save(
+                {
+                    "epoch": epoch,
+                    "model_state_dict": model.state_dict(),
+                    "optimizer_state_dict": optimizer.state_dict(),
+                    "scheduler_state_dict": scheduler.state_dict(),
+                    "best_val": best_val,
+                },
+                save_dir / tag,
+            )
         if epoch % 10 == 0 or epoch == epochs:
             print(f"[{dataset}:{name}] epoch {epoch:03d}/{epochs} | val={val_avg:.5f} | best={best_val:.5f}")
     return ckpt_path
@@ -271,6 +284,7 @@ def main() -> None:
     parser.add_argument("--lambda-task", type=float, default=0.08)
     parser.add_argument("--piv2-only", action="store_true", help="Train and evaluate only PI-ColorUNet v2")
     parser.add_argument("--save-dir", type=Path, default=Path("results/checkpoints_gpu"))
+    parser.add_argument("--save-freq", type=int, default=10, help="Save intermediate checkpoint every N epochs (0 disables)")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -303,6 +317,7 @@ def main() -> None:
             task_loss_fn=task_loss_fn if use_task else None,
             lambda_task=args.lambda_task if use_task else 0.0,
             save_dir=args.save_dir,
+            save_freq=args.save_freq,
         )
         best_sd = torch.load(ckpt, map_location="cpu", weights_only=True)["model_state_dict"]
         mdl.load_state_dict(best_sd)
