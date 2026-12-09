@@ -451,14 +451,12 @@ def main() -> None:
   sub, sup {{
     font-size: 72%;
     line-height: 0;
-    position: relative;
-    vertical-align: baseline;
   }}
   sub {{
-    bottom: -0.24em;
+    vertical-align: sub;
   }}
   sup {{
-    top: -0.36em;
+    vertical-align: super;
   }}
   .strict-cols table {{
     font-variant-numeric: tabular-nums;
