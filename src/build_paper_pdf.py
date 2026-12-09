@@ -83,7 +83,7 @@ def _latex_expr_to_html(expr: str) -> str:
 
     s = re.sub(r"\\widetilde\{((?:[^{}]|\{[^{}]*\})+)\}", r"<span style='text-decoration:overline'>\1</span>", s)
     s = re.sub(r"\\tilde\{([^{}]+)\}", r"\1&#771;", s)
-    s = re.sub(r"\\bar\{([^{}]+)\}", r"\1&#772;", s)
+    s = re.sub(r"\\bar\{([^{}]+)\}", r'<span class="math-bar">\1</span>', s)
     s = re.sub(r"\\hat\{([^{}]+)\}", r"\1&#770;", s)
     s = re.sub(r"\\boldsymbol\{([^{}]+)\}", r"<b><i>\1</i></b>", s)
     s = re.sub(r"\\sqrt\{([^{}]+)\}", r"&radic;(\1)", s)
@@ -258,7 +258,7 @@ def main() -> None:
     box-sizing: border-box;
   }}
   body {{
-    font-family: "Times New Roman", Times, serif;
+    font-family: "Times New Roman", "Liberation Serif", "DejaVu Sans", Times, serif;
     font-size: 10pt;
     line-height: 1.28;
     color: #000000;
@@ -335,10 +335,26 @@ def main() -> None:
     text-align: justify;
   }}
   code {{
-    font-family: "Times New Roman", Times, serif;
+    font-family: "Times New Roman", "DejaVu Sans", Times, serif;
     font-size: inherit;
     background: transparent;
     padding: 0;
+  }}
+  td:first-child code,
+  td:first-child {{
+    font-variant-ligatures: none;
+  }}
+  .table-float table code {{
+    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    font-size: 0.91em;
+    letter-spacing: 0;
+  }}
+  .math-bar {{
+    display: inline-block;
+    border-top: 0.55pt solid currentColor;
+    line-height: 0.92;
+    padding-top: 0.45pt;
+    margin-top: 0.35pt;
   }}
   hr {{
     display: none;

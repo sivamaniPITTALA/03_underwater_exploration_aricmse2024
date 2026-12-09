@@ -54,14 +54,14 @@ class SeaThruRGBDDataset(Dataset):
                 if "depth" in img_p.stem.lower():
                     continue
                 for ext in (".npy", ".tif", ".tiff", ".png"):
-                    cand = dep_dir / f"{img_p.stem}{ext}"
-                    cand_d = dep_dir / f"{img_p.stem}_depth{ext}"
-                    if cand.is_file() and cand != img_p:
-                        self.samples.append((sdir.name, img_p, cand))
-                        break
-                    if cand_d.is_file():
-                        self.samples.append((sdir.name, img_p, cand_d))
-                        break
+                    for stem_cand in (img_p.stem, f"{img_p.stem}_depth", f"depth{img_p.stem}", f"depth_{img_p.stem}"):
+                        cand = dep_dir / f"{stem_cand}{ext}"
+                        if cand.is_file() and cand != img_p:
+                            self.samples.append((sdir.name, img_p, cand))
+                            break
+                    else:
+                        continue
+                    break
 
     def __len__(self) -> int:
         return len(self.samples)

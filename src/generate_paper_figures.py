@@ -434,8 +434,8 @@ def make_fig5_architecture(out_path: Path) -> None:
 
     _draw_box(ax, 0.008, 0.48, 0.088, 0.22, "Raw Input x", "[0,1]^(3×H×W)", fc="#f1f5f9", ec="#475569", fs=9.1)
     _draw_box(ax, 0.120, 0.48, 0.116, 0.22, "Encoder\nEnc1→Enc2", "w=24 → 2w=48", fc="#dbeafe", ec="#2563eb", fs=8.9)
-    _draw_box(ax, 0.260, 0.48, 0.145, 0.22, "2D Haar DWT\nBottleneck (4w=96)", "LL Conv+SE &\nHF Wiener–Stein", fc="#dcfce7", ec="#15803d", fs=8.8)
-    _draw_box(ax, 0.428, 0.48, 0.120, 0.22, "Decoder\nDec2→Dec1", "U-Net Skips\nF_dec ∈ R^(w×H×W)", fc="#dbeafe", ec="#2563eb", fs=8.8)
+    _draw_box(ax, 0.256, 0.48, 0.156, 0.22, "2D Haar DWT\nBottleneck (4w = 96)", "LL Conv+SE &\nHF Wiener–Stein", fc="#dcfce7", ec="#15803d", fs=8.8)
+    _draw_box(ax, 0.432, 0.48, 0.118, 0.22, "Decoder\nDec2→Dec1", "U-Net Skips\nF_dec ∈ R^(w×H×W)", fc="#dbeafe", ec="#2563eb", fs=8.8)
 
     # Dual physical heads + Dark cue extractor (routed cleanly)
     _draw_box(ax, 0.580, 0.72, 0.165, 0.21, "Spectral Dispersion", "T_G∈[0.15,1], γ_R>1\nT_R=T_G^γR, T_B=T_G^γB", fc="#fef3c7", ec="#d97706", fs=8.7)
@@ -452,7 +452,7 @@ def make_fig5_architecture(out_path: Path) -> None:
 
     _draw_arrow(ax, 0.098, 0.59, 0.118, 0.59)
     _draw_arrow(ax, 0.238, 0.59, 0.258, 0.59)
-    _draw_arrow(ax, 0.407, 0.59, 0.426, 0.59)
+    _draw_arrow(ax, 0.413, 0.59, 0.431, 0.59)
     _draw_arrow(ax, 0.178, 0.705, 0.488, 0.705, color="#64748b", ls="--", rad=-0.19)
     _draw_arrow(ax, 0.550, 0.64, 0.578, 0.82)
     _draw_arrow(ax, 0.550, 0.58, 0.578, 0.55)
@@ -576,7 +576,7 @@ def make_fig8_robotics_pipeline(out_path: Path) -> None:
     _draw_box(ax, 0.388, 0.14, 0.215, 0.38, "PI-ColorUNet v2 Engine\n(CUDA FP16 / Edge Co-Proc.)", "341k params · 4.473 GMACs\n• T4: 180 fps @ 256² (40.8 MB)\n• κ < 1.0 gate · Haar Wiener–Stein", fc="#dbeafe", ec="#2563eb", fs=8.8)
     _draw_box(ax, 0.635, 0.37, 0.135, 0.28, "Task-Safe Mux", "Confidence α(x)\ny_out ∈ [0,1]^3", fc="#dcfce7", ec="#15803d", fs=9.2)
     _draw_box(ax, 0.800, 0.57, 0.188, 0.28, "Semantic Scene Parser", "SegFormer-B0 / DeepLabV3\n8-class SUIM + Boundary IoU", fc="#ede9fe", ec="#6d28d9", fs=9.0)
-    _draw_box(ax, 0.800, 0.14, 0.188, 0.28, "AUV/ROV Autonomy Bus", "MOOS-IvP / VIO-SLAM Keypoints\n& Tether Telemetry Compression", fc="#fee2e2", ec="#b91c1c", fs=9.0)
+    _draw_box(ax, 0.794, 0.13, 0.194, 0.30, "AUV / ROV Autonomy Bus", "MOOS-IvP & VIO-SLAM Keypoints\nTether Telemetry Compression", fc="#fee2e2", ec="#b91c1c", fs=9.1)
 
     _draw_arrow(ax, 0.157, 0.51, 0.185, 0.51)
     _draw_arrow(ax, 0.360, 0.58, 0.388, 0.78, color="#64748b")
