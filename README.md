@@ -67,6 +67,7 @@ This repository provides the full reproducible codebase, physical proxy evaluato
 ### 1. Environment & Dataset Locations (Google Drive & Local)
 - **Python 3.12+** with `torch`, `torchvision`, `transformers`, `timm`, `lpips`, `scipy`, `scikit-learn`, `pandas`, `matplotlib`, `mistune`, `weasyprint`.
 - **Full Datasets Stored Outside Git (Google Drive / Local):** To keep the GitHub repository lightweight (`~20 MB` without multi-gigabyte binary archives), only the 4 small public-domain NOAA OER ROV frames (`data/oceanic_rov/`, `1.1 MB`) are tracked in Git. The full training and evaluation datasets are hosted in **Google Drive** (and kept locally under `data/`):
+  - **MyDrive link for the data:** https://drive.google.com/drive/folders/1IpOG4SfqtOoancOY_PWjapqhFKL4Wy01?usp=sharing
   - `MyDrive/underwater_data/UIEB/` -> `data/UIEB/` (Li *et al.*, IEEE TIP 2020)
   - `MyDrive/underwater_data/EUVP_Dark/` -> `data/EUVP_Dark/` (Islam *et al.*, IEEE RAL 2020)
   - `MyDrive/underwater_data/UID2021/` -> `data/UID2021/` (Hou *et al.*, IEEE TMM 2024)
