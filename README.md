@@ -9,20 +9,7 @@
 
 ## Overview
 
-This repository provides the full reproducible codebase, physical proxy evaluators, psychometric audit scripts, segmentation evaluation harnesses, vector figures, Colab GPU results (`results/colab_gpu/`), and Google Colab GPU notebook for our IEEE *Journal of Oceanic Engineering*-formatted investigation into physics-informed underwater image enhancement and downstream marine autonomy. *(Per repository configuration, the full manuscript draft is maintained locally outside public Git tracking.)*
-
-### Key Scientific & Engineering Contributions
-
-1. **Broadband Radiative Transfer & Variance Analysis:** Grounds compact subsea restoration in Beer–Lambert attenuation, Jaffe–McGlamery backscatter separation, and Akkaynak–Treibitz Sea-Thru wideband dispersion, explaining scalar bound collapse and $1/T_R^2$ red-channel noise explosion.
-2. **PI-ColorUNet v2 (`341,484` params, `1.303 MB` FP32 weights, `4.473 GMACs` @ `256×256`):**
-   - **Beer–Lambert Spectral Dispersion Coupling:** $T_R = T_G^{\gamma_R}$ and $T_B = T_G^{\gamma_B}$ (converging autonomously to $\gamma_R \in [1.68, 1.81] > 1.6$).
-   - **Dark-Channel Spatial Cross-Attention:** Unconstrained localized veiling backscatter $B_c(x) \in [0, 1]^3$ over 5-channel `7×7` optical cues.
-   - **Orthonormal 2D Haar DWT Bottleneck:** Separates low-frequency color casts (`LL`) from high-frequency marine snow (`{LH, HL, HH}`) using $C^\infty$ empirical Bayes Wiener–Stein shrinkage (reconstruction error $4.768 \times 10^{-7}$).
-   - **Task-Gated Confidence Blending:** Frozen ImageNet `nvidia/mit-b0` SegFormer-B0 multi-stage consistency feedback combined with learned blending mask $\alpha(x) \in [0.05, 1.0]^3$.
-3. **A Priori Physical Regime Gating:** 10 Sea-Thru linear radiative proxies predict $\Delta\text{PSNR} > 0$ up to **0.8913** 5-fold cross-validated ROC-AUC, outperforming naive single-channel color heuristics (`0.446–0.788`).
-4. **UID2021 Psychometric Invalidation Audit ($n=960$):** ITU-T P.1401 5PL regression with Steiger $Z$-tests and Holm–Bonferroni correction demonstrates that UIQM (`0.435`), UCIQE (`0.367`), MUSIQ (`0.403`), CLIPIQA (`0.190`), and MANIQA (`0.150`) all fall below $\rho = 0.70$.
-5. **Dual-Backbone `SUIM` $2\times 2$ Adaptation & Boundary Audit ($n=110$):** Evaluates `DeepLabV3-MobileNetV3` and `SegFormer-B0` across matched (`192×256`) and native scales with 2%-diagonal Boundary IoU and $95\%$ bootstrap confidence intervals ($B = 5{,}000$).
-6. **Public-Domain Oceanic ROV Verification:** Qualitative inspection across unseen NOAA Ocean Exploration *Deep Discoverer* ROV survey transects.
+Reproducible PyTorch implementation, optical proxy evaluators, psychometric audit scripts, segmentation benchmarks, vector figures, Colab GPU results (`results/colab_gpu/`), and Google Colab GPU notebook accompanying our underwater image enhancement study. *(Per repository configuration, manuscript drafts are maintained locally outside Git tracking to prevent submission overlap.)*
 
 ---
 

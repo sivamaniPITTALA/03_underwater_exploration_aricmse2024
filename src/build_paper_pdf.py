@@ -66,7 +66,7 @@ def _latex_expr_to_html(expr: str) -> str:
         (r"\max", "##RM##max##/RM##"), (r"\min", "##RM##min##/RM##"),
         (r"\nabla", "&nabla;"), (r"\mapsto", "&#8614;"), (r"\omega", "&omega;"), (r"--", "&ndash;"),
         (r"\int", "&int;"), (r"\zeta", "&zeta;"), (r"\eta", "&eta;"),
-        (r"\pi", "&pi;"), (r"\varepsilon", "&varepsilon;"), (r"\neq", "&ne;"),
+        (r"\pi", "&pi;"), (r"\varepsilon", "&epsilon;"), (r"\neq", "&ne;"),
         (r"\mathcal{O}", "<i>O</i>"), (r"\sin", "##RM##sin##/RM##"), (r"\exp", "##RM##exp##/RM##"),
         (r"\circ", "&deg;"), (r"\Big[", "["), (r"\Big]", "]"), (r"\Big(", "("), (r"\Big)", ")"),
         (r"\equiv", "&equiv;"), (r"\implies", "&rArr;"), (r"\propto", "&prop;"),
@@ -134,6 +134,10 @@ def _latex_expr_to_html(expr: str) -> str:
     s = s.replace("##RM##", '<span style="font-style:normal;">').replace("##/RM##", "</span>")
     s = re.sub(r"\s+", " ", s).strip()
     s = re.sub(r"(\d)\s*&times;\s*(\d)", r"\1&times;\2", s)
+    # Keep Greek symbols and multiplication signs in crisp serif encoding so PDF extractors do not remap glyphs
+    s = s.replace("&Delta;", '<span style="font-family:\'Times New Roman\',serif;font-style:normal;">&#916;</span>')
+    s = s.replace("&kappa;", '<span style="font-family:\'Times New Roman\',serif;font-style:normal;">&#954;</span>')
+    s = s.replace("&times;", '<span style="font-family:\'Times New Roman\',serif;font-style:normal;">&#215;</span>')
     return s
 
 
@@ -261,6 +265,8 @@ def main() -> None:
     font-family: "Times New Roman", "Liberation Serif", "DejaVu Sans", Times, serif;
     font-size: 10pt;
     line-height: 1.28;
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "clig" 0;
     color: #000000;
     margin: 0;
   }}
@@ -345,7 +351,7 @@ def main() -> None:
     font-variant-ligatures: none;
   }}
   .table-float table code {{
-    font-family: "DejaVu Sans Mono", "Consolas", monospace;
+    font-family: "Courier New", "Liberation Mono", monospace;
     font-size: 0.91em;
     letter-spacing: 0;
   }}
