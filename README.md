@@ -1,85 +1,144 @@
-# When Does Underwater Image Enhancement Help? Radiative Transfer Physics, Psychometric Metric Invalidation, and Wavelength-Decoupled Task-Gated Restoration
+# When Does Underwater Image Enhancement Help? (`PI-ColorUNetV2`)
 
-**Author:** Sivamani Pittala  
-**Affiliation:** M.Tech Student in Computer Science, University of Hyderabad, Hyderabad, India  
-**Email:** sivamanipittala@gmail.com | **ORCID:** [0009-0005-8431-8183](https://orcid.org/0009-0005-8431-8183)  
-**Repository:** [github.com/sivamaniPITTALA/03_underwater_exploration_aricmse2024](https://github.com/sivamaniPITTALA/03_underwater_exploration_aricmse2024)
+[![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.2%2B-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/sivamaniPITTALA/03_underwater_exploration_aricmse2024/blob/main/colab_gpu_experiments.ipynb)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0005--8431--8183-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0005-8431-8183)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+
+**Official PyTorch implementation for the study:**  
+*When Does Underwater Image Enhancement Help? Radiative Transfer Physics, Psychometric Metric Invalidation, and Wavelength-Decoupled Task-Gated Restoration*  
+**Author:** Sivamani Pittala — M.Tech Computer Science, University of Hyderabad
+
+This repository provides the **PI-ColorUNet v2** physics-informed restoration architecture, optical proxy & radiative-transfer analyses, psychometric IQA audits (UID2021), SUIM downstream semantic segmentation benchmarks, ONNX/TensorRT profiling scripts, Colab GPU experiment notebooks, and publication figures (`results/`).
 
 ---
 
-## Overview
+## Model Architecture (`PI_ColorUNetV2`)
 
-Reproducible PyTorch implementation, optical proxy evaluators, psychometric audit scripts, segmentation benchmarks, vector figures, Colab GPU results (`results/colab_gpu/`), and Google Colab GPU notebook accompanying our underwater image enhancement study. *(Per repository configuration, manuscript drafts are maintained locally outside Git tracking to prevent submission overlap.)*
-
----
-
-## Repository Layout
-
-```text
-.
-├── colab_gpu_experiments.ipynb        # Self-contained Google Colab GPU scaling, 5-dataset validation, & ONNX notebook
-├── results/                           # Verified benchmark CSVs, JSON summaries (incl. colab_gpu/), and vector figures
-│   ├── fig1_sota_restoration_regimes.*
-│   ├── fig2_physical_classifier_and_iqa.*
-│   ├── fig3_suim_cnn_vit_2x2.*
-│   ├── fig4_piv2_ablation_physics.*
-│   ├── fig5_piv2_architecture_diagram.*
-│   ├── fig6_lambda_sensitivity.*
-│   ├── fig7_noaa_rov_transects.*
-│   └── fig8_robotics_payload_pipeline.*
-└── src/
-    ├── pi_colorunet_v2.py             # PI-ColorUNet v2, LinearRadianceEOTF, Haar DWT/IDWT, DarkChannelCrossAttention, SegFormer loss
-    ├── underwater_suite.py            # Shared deterministic protocol, paired loaders, metrics (L=1.0)
-    ├── run_pi_colorunet_v2_suite.py   # Training & ablation runner for UIEB, EUVP_Dark, and SUIM
-    ├── run_rev2_sota_benchmark.py     # External UIE baseline benchmark (Water-Net, FUnIE-GAN, PUIE-Net, UST, DM_Underwater)
-    ├── run_rev2_physical_regime_classifier.py # 10-feature Sea-Thru proxy & 5-fold ROC-AUC classifier
-    ├── run_rev2_deep_iqa_uid2021.py   # UID2021 ITU-T P.1401 5PL audit + Steiger Z-tests
-    ├── run_rev2_suim_complete.py      # Full 2x2 DeepLabV3 & SegFormer-B0 SUIM + Boundary IoU suite
-    ├── run_joe_confidence_intervals.py # Bootstrap 95% CIs (B=5,000, SEED=17) for Table II and Table VII
-    ├── run_joe_lambda_sweep.py        # Stratified lambda_task sensitivity sweep {0.00, 0.02, 0.04, 0.08, 0.16}
-    ├── run_joe_degamma_ablation.py    # [A.1] Direct sRGB vs power-law/IEC EOTF de-gamma ablation
-    ├── run_joe_seathru_rgbd.py        # [A.2] Sea-Thru RGBD depth-transmission least-squares validator
-    ├── run_joe_spectral_inversion_partition.py # [A.3] Jerlov Types 7-9 (kappa < 1.0) partition & soft gating
-    ├── run_joe_rov_transects.py       # Public-domain NOAA OER ROV qualitative evaluation
-    ├── export_onnx_trt.py             # [B.2] ONNX opset-14 export, TensorRT FP16 profiling, & Orin Nano scaling
-    ├── generate_paper_figures.py      # Vector PDF/EPS/SVG + PNG plot generation
-    ├── build_paper_pdf.py             # WeasyPrint two-column IEEE manuscript builder
-    └── colab_gpu_200ep.py             # [B.1] Full 200-epoch CUDA GPU scaling + B=5,000 CI runner
+```mermaid
+flowchart LR
+    IN["Raw Underwater Image"] --> EOTF["LinearRadianceEOTF<br/>(IEC sRGB / Gamma 2.2)"]
+    EOTF --> PHY["Wavelength-Decoupled Physics<br/>(gamma_R, gamma_B, spectral_kappa)"]
+    EOTF --> ATT["DarkChannelCrossAttention<br/>(Adaptive Backscatter B_c)"]
+    PHY --> FUSE
+    ATT --> PHY
+    EOTF --> WAV["WaveletBottleneck<br/>(2D Haar DWT/IDWT + SE + Shrinkage)"]
+    WAV --> FUSE["Task-Gated Residual Fusion<br/>(Convex Alpha Gate)"]
+    FUSE --> OUT["Restored Output"]
+    OUT -. "Training Feedback" .-> SEG["SegFormerTaskFeedbackLoss<br/>(Frozen nvidia/mit-b0)"]
 ```
 
 ---
 
-## Reproducing Benchmarks & Paper Figures
+## Key Components
 
-### 1. Environment & Dataset Locations (Google Drive & Local)
-- **Python 3.12+** with `torch`, `torchvision`, `transformers`, `timm`, `lpips`, `scipy`, `scikit-learn`, `pandas`, `matplotlib`, `mistune`, `weasyprint`.
-- **Full Datasets Stored Outside Git (Google Drive / Local):** To keep the GitHub repository lightweight (`~20 MB` without multi-gigabyte binary archives), only the 4 small public-domain NOAA OER ROV frames (`data/oceanic_rov/`, `1.1 MB`) are tracked in Git. The full training and evaluation datasets are hosted in **Google Drive** (and kept locally under `data/`):
-  - **MyDrive link for the data:** https://drive.google.com/drive/folders/1IpOG4SfqtOoancOY_PWjapqhFKL4Wy01?usp=sharing
-  - `MyDrive/underwater_data/UIEB/` -> `data/UIEB/` (Li *et al.*, IEEE TIP 2020)
-  - `MyDrive/underwater_data/EUVP_Dark/` -> `data/EUVP_Dark/` (Islam *et al.*, IEEE RAL 2020)
-  - `MyDrive/underwater_data/UID2021/` -> `data/UID2021/` (Hou *et al.*, IEEE TMM 2024)
-  - `MyDrive/underwater_data/SUIM/` -> `data/SUIM/` (Islam *et al.*, IROS 2020)
-  - `MyDrive/underwater_data/SeaThru_RGBD/` -> `data/SeaThru_RGBD/` (optional D3/D5/T_N1 depth transects for `run_joe_seathru_rgbd.py`)
-- Running Cell 2B in [colab_gpu_experiments.ipynb](colab_gpu_experiments.ipynb) mounts Google Drive automatically and symlinks whichever dataset root exists (`MyDrive/underwater_data/`, `MyDrive/03_underwater_exploration_aricmse2024/data/`, `MyDrive/data/`, or `MyDrive/`) into `repo/data/` while saving converged weights to `MyDrive/underwater_data/checkpoints_gpu/pi_colorunet_v2_256_converged.pth`.
+- **Physics-Informed Restoration (`src/pi_colorunet_v2.py`):**
+  - `LinearRadianceEOTF`: Differentiable IEC 61966-2-1 sRGB / gamma-2.2 linearization and re-encoding.
+  - Wavelength-decoupled dispersion exponents (`gamma_R`, `gamma_B`) with optional `spectral_kappa` soft gating for Jerlov Types 7–9 spectral inversion.
+  - `DarkChannelCrossAttention` for spatially adaptive backscatter veiling radiance estimation.
+  - Orthonormal 2D Haar `WaveletBottleneck` (ONNX opset-14 compatible) + convex task-gated residual fusion with frozen `nvidia/mit-b0` (`SegFormerTaskFeedbackLoss`).
+- **Baselines & Evaluators (`src/underwater_suite.py`):** Classical baselines (Identity, Contrast Stretch, Gray World, CLAHE-LAB) plus `PI_ColorUNet` (v1), `ResidualUNet`, and `WaterGatedFusionNet`.
+- **IEEE JOE Phase 1–3 & Rev2 Benchmark Suite (`src/`):** Confidence intervals, $\lambda$-sweep, de-gamma ablation, SeaThru RGB-D transects, spectral inversion partitioning, ROV transects (`data/oceanic_rov/`), UID2021 psychometric audit, and SUIM segmentation evaluation.
+- **Deployment & Figure Generation:** ONNX opset-14 / TensorRT FP16 profiling (`src/export_onnx_trt.py`) and vector/raster figure generation (`src/generate_paper_figures.py`).
 
-### 2. Run Core Evaluation & Compile Manuscript
+---
+
+## Repository Structure
+
+```text
+03_underwater_exploration_aricmse2024/
+├── data/
+│   └── oceanic_rov/               # 4 public-domain NOAA OER ROV test frames
+├── results/
+│   ├── colab_gpu/                 # 200-epoch GPU validation, CI95, CUDA & ONNX profiles
+│   ├── README.md                  # Benchmark tables & figure index
+│   └── fig1_* ... fig8_*          # Vector (.eps/.pdf/.svg) and raster (.png) figures
+├── src/
+│   ├── external_funie/            # FUnIE-GAN generator definition
+│   ├── pi_colorunet_v2.py         # PI-ColorUNetV2 architecture
+│   ├── underwater_suite.py        # Baselines, losses & optical evaluators
+│   ├── colab_gpu_200ep.py         # 200-epoch GPU training & 5-dataset validation
+│   ├── export_onnx_trt.py         # ONNX opset-14 & TensorRT FP16 export/profiling
+│   ├── run_pi_colorunet_v2_suite.py
+│   ├── run_joe_*.py               # Confidence intervals, lambda sweep, ablations, SeaThru
+│   ├── run_rev2_*.py              # SOTA, physical regime, UID2021 IQA & SUIM audits
+│   └── generate_paper_figures.py
+├── colab_gpu_experiments.ipynb    # Clean Google Colab GPU execution notebook
+├── requirements.txt
+└── LICENSE                        # MIT License
+```
+
+---
+
+## Getting Started
+
+### 1. Clone & install dependencies
+
 ```bash
-# Train / evaluate PI-ColorUNet v2 ablations & SUIM transfer
+git clone https://github.com/sivamaniPITTALA/03_underwater_exploration_aricmse2024.git
+cd 03_underwater_exploration_aricmse2024
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+> **Note:** Python 3.12+ and a CUDA GPU are recommended for training and TensorRT profiling.
+
+### 2. Datasets
+
+`data/oceanic_rov/` contains 4 public-domain NOAA OER ROV frames for quick testing. Full benchmark datasets (`UIEB/`, `EUVP_Dark/`, `UID2021/`, `SUIM/`, and optional `SeaThru_RGBD/`) are hosted on [Google Drive](https://drive.google.com/drive/folders/1IpOG4SfqtOoancOY_PWjapqhFKL4Wy01?usp=sharing) and should be placed under `data/`.
+
+---
+
+## Running Experiments & Evaluation
+
+### Option A: Google Colab (Recommended for GPU Runs)
+Open [`colab_gpu_experiments.ipynb`](https://colab.research.google.com/github/sivamaniPITTALA/03_underwater_exploration_aricmse2024/blob/main/colab_gpu_experiments.ipynb) to clone the repo, mount Google Drive datasets, run 200-epoch training, export ONNX/TensorRT profiles, and bundle outputs. *(See also `colab_gpu_experiments_ruuned.ipynb` for a pre-executed Tesla T4 reference log.)*
+
+### Option B: Local CLI Scripts
+
+```bash
+# 1. Local 128x128 ablations (V1_Scalar, V2_SpecPhys, V2_SpecWavelet, V2_Full_TaskGated) + SUIM
 python src/run_pi_colorunet_v2_suite.py --stage all
 
-# Phase 1 physics audits ([A.1] de-gamma, [A.3] spectral inversion kappa<1.0, [A.2] RGBD self-test)
+# 2. 200-epoch 256x256 training & 5-dataset validation
+PYTHONPATH=src python src/colab_gpu_200ep.py --dataset UIEB --epochs 200 --batch-size 16 --width 24 --lambda-task 0.08
+PYTHONPATH=src python src/colab_gpu_200ep.py --eval-only --validate-all5
+
+# 3. Physics, psychometric & deployment ablations
 python src/run_joe_degamma_ablation.py
 python src/run_joe_spectral_inversion_partition.py
 python src/run_joe_seathru_rgbd.py --self-test
-
-# Compute 95% bootstrap confidence intervals & sensitivity sweep
 python src/run_joe_confidence_intervals.py
 python src/run_joe_lambda_sweep.py
+python src/export_onnx_trt.py --ckpt <path_to_checkpoint.pt> --width 24
 
-# Regenerate native vector figures (including Fig. 8 ROS 2 / MOOS-IvP schematic) and compile PAPER_MANUSCRIPT.pdf
+# 4. Regenerate paper figures from results/
 python src/generate_paper_figures.py
-python src/build_paper_pdf.py
 ```
 
-### 3. Hardware & Deployment Note (Host System vs. Colab GPU / Edge TensorRT)
-All local benchmarks and Table IX timings (`91.38 ms/frame` at `256×256`, `30.93 ms/frame` at `128×128`) were executed on a workstation **Intel Core i5-14400** 10-core host CPU (`7.7 GB` RAM). Full 200-epoch `256×256` GPU convergence, ONNX opset-14 export (`export_onnx_trt.py`), and `trtexec --fp16` edge scaling projections are automated in [colab_gpu_experiments.ipynb](colab_gpu_experiments.ipynb).
+### Important Notes on Optional / External Dependencies
+- **External SOTA baseline weights & modules:** Scripts calling third-party baselines (`run_rev2_sota_benchmark.py`, `run_rev2_suim_complete.py`, `run_joe_rov_transects.py`) reference gitignored external directories (`src/external_ust/`, `src/external_puienet/`, `src/external_dm_water/`) and `src/external_funie/funie_generator.pth`, which must be supplied externally if benchmarking those baselines.
+- **Colab Drive paths & PDF build:** `src/run_joe_degamma_ablation.py` defaults to Colab Google Drive checkpoint paths (`/content/drive/MyDrive/underwater_data/checkpoints_gpu`), and `src/build_paper_pdf.py` expects an external `PAPER_MANUSCRIPT.md` plus a Windows Chrome/Edge executable.
+
+---
+
+## Citation
+
+If you find this repository helpful in your underwater imaging or physics-informed vision research, please consider starring the repo and citing:
+
+```bibtex
+@misc{pittala2026underwater,
+  author = {Pittala, Sivamani},
+  title  = {When Does Underwater Image Enhancement Help? Radiative Transfer Physics, Psychometric Metric Invalidation, and Wavelength-Decoupled Task-Gated Restoration},
+  year   = {2026},
+  url    = {https://github.com/sivamaniPITTALA/03_underwater_exploration_aricmse2024}
+}
+```
+
+---
+
+## License
+
+Licensed under the [MIT License](./LICENSE).
