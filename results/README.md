@@ -1,16 +1,28 @@
-# Results figures
+# Benchmark Results & Figures Index
 
-The PNGs in this folder visualize the values printed in Table I of the supplied paper PDF. They are **not independently reproduced experiments** and must not be presented as such.
+This directory contains all quantitative outputs, JSON/CSV benchmark tables, Colab GPU profiling bundles, and vector/raster paper figures for `03_underwater_exploration_aricmse2024`.
 
-- `paper_reported_metrics.png`: MSE, PSNR, MAE, and reported accuracy for ESRGAN, DnCNN, RCAN, DIP, and MIRNet.
-- `psnr_range_check.png`: the PSNR implied by each printed MSE under data ranges 1 and 255, compared with the printed PSNR.
+---
 
-The paper's printed PSNR values match `10 * log10(255^2 / MSE)` to rounding. This verifies internal arithmetic for that assumed range, not dataset provenance, model execution, reference alignment, or the claimed underwater-domain results. The table does not define its accuracy formula.
+## Directory Contents
 
-Regenerate with Python and Matplotlib:
+### 1. Colab GPU Validation & Profiling (`results/colab_gpu/`)
+- `COLAB_RESULTS_BUNDLE.json` — Aggregated 200-epoch GPU training & multi-dataset evaluation bundle
+- `UIEB_PI_ColorUNetV2_w24_test_ci95.json` & `EUVP_Dark_PI_ColorUNetV2_w24_test_ci95.json` — 95% confidence intervals on test splits
+- `all5_datasets_validation.json` — Cross-dataset validation summary (`UIEB`, `EUVP_Dark`, `UID2021`, `SUIM`, `SeaThru_RGBD`)
+- `cuda_profile.json` & `export_profile.json` — CUDA FP32/FP16 latency/VRAM and ONNX/TensorRT export metrics
+- `joe_degamma_ablation.json` — Linear-radiance de-gamma ablation outputs
+- `joe_seathru_rgbd_validation.csv` & `.json` — SeaThru RGB-D transect evaluations
 
-```powershell
-python .\results\plot_paper_reported_results.py
+### 2. Benchmark CSVs & JSON Summaries (`results/`)
+- **Restoration & Ablation:** `uieb_*`, `euvp_dark_*`, `underwater_benchmark_results.csv`, `colab_gpu200_aux_stats.json`
+- **Psychometric & Optical Audits:** `uid2021_*`, `optical_descriptors_test.csv`, `physical_*`
+- **Downstream Segmentation:** `suim_*`
+- **JOE Phase Audits & Complexity:** `joe_*`, `model_complexity.json`, `rev2_model_complexity.json`
+
+### 3. Paper Figures (`results/fig1_*` – `results/fig8_*`)
+Each figure (`fig1_sota_restoration_regimes` through `fig8_robotics_payload_pipeline`) is stored in vector (`.eps`, `.pdf`, `.svg`) and raster (`.png`) formats and can be regenerated with:
+
+```bash
+python src/generate_paper_figures.py
 ```
-
-The plotting script embeds the transcription of Table I so these figures can be regenerated. See [LITERATURE.md](../LITERATURE.md) and [MEMORY.md](../MEMORY.md) for the claim audit and review scope.
